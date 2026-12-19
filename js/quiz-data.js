@@ -1,15 +1,18 @@
 // ---------------------------------------------------------------
-//  DE INHOUD VAN DE QUIZ
+//  DE INHOUD VAN DE QUIZ  (kerstversie)
 // ---------------------------------------------------------------
+//  De vorige versie (familieweekend bij de Schone Schaapjes) staat
+//  op GitHub in de branch "familieweekend-2026".
+//
 //  De quiz bestaat uit rondes. Elke ronde heeft een soort (kind):
 //
 //   'quiz'   gewone vragen (zie hieronder)
-//   'whois'  Wie is het? Iedereen maakt een profiel (kleur, dier, eigenschappen, hint), de rest raadt wie het is.
+//   'whois'  Wie is het? Iedereen maakt een profiel, de rest raadt wie het is.
 //   'teams'  Teamspel: iedereen kiest een team, de host duidt het winnende team aan.
 //   'globe'  Ver van iedereen: kies een plek op de wereldbol, zo ver mogelijk van de rest.
-//   'hide'   Verstoppertje op een kaart (staat niet meer in de lijst, maar werkt nog).
-//   'iq'     IQ-test: 5 minuten puzzels oplossen, alleen of in een groepje.
-//            De puzzels zelf staan in js/iq-puzzles.js.
+//   'iq'     IQ-test: 5 minuten puzzels oplossen (puzzels in js/iq-puzzles.js).
+//  Deze kerstquiz gebruikt alleen 'quiz'-rondes; de andere soorten werken nog
+//  als je ze er ooit weer bij wilt zetten.
 //
 //  Punten tellen altijd bij; er gaan nooit punten af.
 //
@@ -17,757 +20,381 @@
 //    explain: ['Stap 1…', 'Stap 2…', 'Stap 3…']
 //
 //  ---- Vragen die zichzelf invullen (dynamic) ----
-//  In een 'quiz'-ronde mag je in plaats van een gewone vraag ook dit zetten:
 //    { dynamic: 'playerCount' }        hoeveel mensen zijn er ingelogd? (getal raden)
 //    { dynamic: 'previousQuestion' }   wat was de vorige vraag? (meerkeuze)
 //    { dynamic: 'leader' }             wie staat er nu op de eerste plaats? (meerkeuze)
-//    { dynamic: 'teamWinner' }         welk team won het teamspel? (alleen als het gespeeld is)
 //
-//  ---- Soorten vragen in een 'quiz'-ronde (type) ----
+//  ---- Soorten vragen (type) ----
 //
 //   'choice'    meerkeuze
 //               options: ['A', 'B', 'C', 'D'], correct: 1   (0 = eerste)
 //               allCorrect: true              (optioneel: elk antwoord telt als juist)
-//    noPoints  optioneel: true = een vraag voor de fun, niemand krijgt punten
 //
 //   'text'      zelf typen; alle antwoorden verschijnen op het grote scherm
-//               answers: ['Namen', 'Namur']   (alle goedgekeurde antwoorden;
+//               answers: ['Rudolf', 'Rudolph'] (alle goedgekeurde antwoorden;
 //               hoofdletters, accenten en kleine typfouten maken niet uit)
-//               scramble: 'PRETWANNE'         (optioneel: letterpuzzel)
+//               scramble: 'TSKRMEIS'          (optioneel: letterpuzzel)
 //
 //   'number'    een getal raden; hoe dichter, hoe meer punten
-//               correct: 1830, tolerance: 50  (verder dan 50 ernaast = 0 punten)
-//               unit: 'meter'                 (optioneel)
+//               correct: 1843, tolerance: 60  (verder dan 60 ernaast = 0 punten)
+//               unit: 'km'                    (optioneel)
 //
 //   'location'  een plek aanduiden op de kaart
-//               map: 'belgie' of 'europa', lat: 51.21, lon: 3.22, label: 'Brugge'
+//               map: 'belgie' of 'europa', lat: 48.58, lon: 7.75, label: 'Straatsburg'
 //
 //   'order'     dingen in de juiste volgorde zetten
 //               items: [...]  in de JUISTE volgorde (worden vanzelf door elkaar gehaald)
-//               hint: 'van noord naar zuid'
+//               hint: 'van oud naar nieuw'
 //
 //  Voor elke vraag:
 //    text      de vraag
 //    duration  aantal seconden (standaard 25)
 //    note      optioneel: een zinnetje dat na het antwoord groot op het scherm komt
+//    noPoints  optioneel: true = een vraag voor de fun, niemand krijgt punten
 //    media     optioneel: { type: 'image' | 'video' | 'audio', src: 'media/bestand.jpg' }
 //
 //  Dit bestand wordt alleen door het host-scherm geladen.
 // ---------------------------------------------------------------
 
 window.QUIZ = {
-  title: 'Dhondjes Quiz',
-  subtitle: 'Familieweekend bij de Schone Schaapjes in Staden',
+  title: 'De Grote Kerstquiz',
+  subtitle: 'Vrolijk kerstfeest!',
   rounds: [
     // ===================== RONDE 1 =====================
     {
-      id: 'algemeen',
+      id: 'oorsprong',
       kind: 'quiz',
-      name: 'Algemene kennis',
+      name: 'Hoe Kerstmis begon',
+      maxPoints: 1000,
       explain: [
-        'Op het grote scherm verschijnt een vraag. Antwoord op je gsm.',
-        'Soms kies je een antwoord, soms typ je, duid je een plek aan of zet je dingen in volgorde.',
+        'Van de Romeinen tot de Kerstman: hoe is Kerstmis ontstaan?',
+        'Antwoord op je gsm. Soms kies je, soms typ je of zet je dingen in volgorde.',
         'Juist én snel? Dan krijg je de meeste punten!'
       ],
-      maxPoints: 600, // per vraag; bewust iets minder dan de familiespelletjes
       questions: [
         {
           type: 'choice',
-          text: 'Hoeveel provincies telt België?',
-          options: ['8', '9', '10', '11'],
-          correct: 2,
-          duration: 20
-        },
-        {
-          type: 'text',
-          text: 'Wat is de hoofdstad van Wallonië?',
-          answers: ['Namen', 'Namur'],
-          duration: 30
-        },
-        {
-          type: 'location',
-          text: 'Waar ligt Brugge?',
-          map: 'belgie',
-          lat: 51.2093,
-          lon: 3.2247,
-          label: 'Brugge',
-          duration: 25
-        },
-        {
-          type: 'number',
-          text: 'In welk jaar werd België onafhankelijk?',
-          correct: 1830,
-          tolerance: 50,
-          duration: 25
-        },
-        {
-          type: 'choice',
-          text: 'Welke Belgische striptekenaar bedacht Kuifje?',
-          options: ['Willy Vandersteen', 'Hergé', 'Peyo', 'Morris'],
+          text: 'Uit welk land komt de traditie van de versierde kerstboom?',
+          options: ['Frankrijk', 'Duitsland', 'Engeland', 'Finland'],
           correct: 1,
           duration: 20
         },
         {
-          type: 'text',
-          text: 'Hoe heet het beroemde plassende beeldje in Brussel?',
-          answers: ['Manneken Pis', 'Manneke Pis', 'Mannekenpis', 'Mannekepis'],
-          duration: 30,
-          note: 'Hij plast al sinds 1619 en is nog altijd niet klaar.'
+          type: 'choice',
+          text: 'Welk Romeins feest eind december wordt vaak gezien als voorloper van onze kerstfeesten?',
+          options: ['Lupercalia', 'Floralia', 'Saturnalia', 'Vestalia'],
+          correct: 2,
+          duration: 20,
+          note: 'De Romeinen feestten toen al met lekker eten en cadeautjes.'
         },
         {
-          type: 'order',
-          text: 'Zet deze steden in de juiste volgorde.',
-          hint: 'van noord naar zuid',
-          items: ['Antwerpen', 'Brussel', 'Namen', 'Aarlen'],
-          duration: 35
+          type: 'choice',
+          text: 'Op welke heilige is de Kerstman gebaseerd?',
+          options: ['Sint-Maarten', 'Sint-Jozef', 'Sint-Nicolaas', 'Sint-Valentijn'],
+          correct: 2,
+          duration: 15,
+          note: 'Onze eigen Sinterklaas dus. Hij reisde naar Amerika en kwam terug met een rendierslee.'
         },
         {
           type: 'number',
-          text: 'Hoeveel bollen heeft het Atomium?',
-          correct: 9,
-          tolerance: 5,
+          text: 'In welk jaar werd de allereerste kerstkaart verstuurd?',
+          correct: 1843,
+          tolerance: 60,
           duration: 20,
-          note: 'Negen bollen, en in geen enkele mag je voetballen.'
+          note: 'In Engeland, door Henry Cole. Hij had gewoon geen zin om al zijn brieven te schrijven.'
         },
         {
           type: 'choice',
-          text: 'Welke taal is géén officiële taal van België?',
-          options: ['Nederlands', 'Duits', 'Engels', 'Frans'],
-          correct: 2,
-          duration: 20,
-          note: 'Sorry, West-Vlaams stond er ook niet bij.'
-        },
-        {
-          type: 'location',
-          text: 'Waar ligt Rome?',
-          map: 'europa',
-          lat: 41.9028,
-          lon: 12.4964,
-          label: 'Rome',
-          duration: 25
-        },
-        {
-          type: 'text',
-          text: 'Welke Belgische wielrenner kreeg de bijnaam "De Kannibaal"?',
-          answers: ['Eddy Merckx', 'Merckx', 'Eddie Merckx', 'Eddy Merkx', 'Merkx'],
-          duration: 30
-        },
-        {
-          type: 'location',
-          text: 'Waar ligt het hoogste punt van België?',
-          map: 'belgie',
-          lat: 50.5014,
-          lon: 6.0931,
-          label: 'Signaal van Botrange (694 m)',
-          duration: 25
-        },
-        {
-          type: 'text',
-          text: 'Letterpuzzel: welke Belgische stad zit hier verstopt?',
-          scramble: 'PRETWANNE',
-          answers: ['Antwerpen'],
-          duration: 40
-        },
-        {
-          type: 'choice',
-          text: 'Welke Belgische schilder maakte "Ceci n\'est pas une pipe"?',
-          options: ['Peter Paul Rubens', 'James Ensor', 'René Magritte', 'Jan van Eyck'],
+          text: 'Waar staat de X in "Xmas" voor?',
+          options: ['Extra', 'Een kruisje', 'De Griekse letter chi, van Christus', 'Een kusje'],
           correct: 2,
           duration: 20
         },
         {
-          type: 'choice',
-          text: 'Welk dier heeft veel meer soorten kleurcellen in zijn ogen dan de mens?',
-          options: ['De hond', 'De koe', 'De bidsprinkhaankreeft', 'De kat'],
-          correct: 2,
-          duration: 20,
-          note: 'Wij hebben er 3, de bidsprinkhaankreeft 12 tot 16!'
+          type: 'order',
+          text: 'Wat kwam er het eerst?',
+          hint: 'van oud naar nieuw',
+          items: ['De eerste kerstkaart', 'Elektrische kerstlichtjes', 'De Coca-Cola-Kerstman', 'De film Home Alone'],
+          duration: 35
         },
         {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
+          type: 'text',
+          text: 'De drie koningen brachten goud, wierook en …?',
+          answers: ['Mirre', 'Mirrhe', 'Myrrhe', 'Myrre'],
+          duration: 25
+        },
+        {
           type: 'choice',
-          text: 'Wat is de beste manier om frietjes te eten?',
-          options: ['Met mayonaise', 'Met stoofvleessaus', 'Met je vingers', 'Van het bord van iemand anders'],
+          text: 'Uit welk land komt de kerstster, de rode kerstplant?',
+          options: ['Mexico', 'Italië', 'Nederland', 'China'],
+          correct: 0,
+          duration: 20
+        },
+        {
+          type: 'choice',
+          text: 'Wanneer mag de kerstboom de deur uit?',
+          options: ['Na Driekoningen', 'Als hij kaal is', 'Ergens in maart', 'Nooit, hij blijft staan'],
           correct: 0,
           allCorrect: true,
           noPoints: true,
           duration: 15,
-          note: 'Van iemand anders smaken ze altijd het best.'
-        },
-        {
-          type: 'order',
-          text: 'Zet deze gebeurtenissen in de juiste volgorde.',
-          hint: 'van oud naar nieuw',
-          items: ['Slag bij Waterloo', 'België wordt onafhankelijk', 'Expo 58 in Brussel', 'Eerste eurobiljetten'],
-          duration: 40
+          note: 'Traditioneel na Driekoningen, 6 januari. Maar wie luistert daar nog naar?'
         }
       ]
     },
 
     // ===================== RONDE 2 =====================
     {
-      id: 'jeugd',
+      id: 'films',
       kind: 'quiz',
-      name: 'Jong & online',
+      name: 'Kerstfilms',
+      maxPoints: 1000,
       explain: [
-        'Games, memes en platformen: dit is de ronde van de jeugd.',
-        'Oma en opa mogen gokken. Of stiekem naar de kleinkinderen kijken.',
+        'Popcorn klaar? Deze ronde gaat over de bekendste kerstfilms.',
+        'Van Home Alone tot de Grinch: hoe goed heb je opgelet in de zetel?',
         'Juist én snel? Dan krijg je de meeste punten!'
       ],
-      maxPoints: 700,
       questions: [
         {
           type: 'choice',
-          text: 'Welke van deze games is het meest verkocht?',
-          options: ['Grand Theft Auto V', 'Minecraft', 'Red Dead Redemption 2', 'Mario Kart 8'],
+          text: 'Hoe heet het jongetje dat in Home Alone alleen thuis achterblijft?',
+          options: ['Buzz', 'Kevin', 'Harry', 'Marv'],
           correct: 1,
-          duration: 20
-        },
-        {
-          type: 'text',
-          text: 'In welke game zoek je de "impostor" op een ruimteschip?',
-          answers: ['Among Us', 'Amongus'],
-          duration: 30
+          duration: 15
         },
         {
           type: 'choice',
-          text: 'Wat betekent "GG" op het einde van een game?',
-          options: ['Ga gauw', 'Good game', 'Geen genade', 'Get good'],
-          correct: 1,
-          duration: 15,
-          note: 'Wordt vooral gezegd door wie gewonnen heeft.'
-        },
-        {
-          type: 'order',
-          text: 'Welk platform bestond het eerst?',
-          hint: 'van oud naar nieuw',
-          items: ['YouTube', 'Instagram', 'Snapchat', 'TikTok'],
-          duration: 35
-        },
-        {
-          type: 'choice',
-          text: 'Hoe heet het geld in Fortnite?',
-          options: ['Robux', 'Minecoins', 'V-Bucks', 'Gems'],
-          correct: 2,
-          duration: 15,
-          note: 'Nee mama, je kunt er niet mee naar de bakker.'
-        },
-        {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
-          type: 'choice',
-          text: 'Je gsm heeft nog 1% batterij. Wat doe je?',
-          options: ['Paniek', 'Rennen naar een oplader', 'Rustig blijven', 'De oplader van iemand anders "lenen"'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Rustig blijven? Dat gelooft niemand.'
-        },
-        {
-          type: 'text',
-          text: 'Raad de game:  🍄 👨‍🔧 🏰 👸',
-          answers: ['Super Mario', 'Mario', 'Super Mario Bros', 'Mario Bros'],
-          duration: 30
-        },
-        {
-          type: 'choice',
-          text: 'Welk YouTube-kanaal heeft de meeste abonnees ter wereld?',
-          options: ['PewDiePie', 'T-Series', 'MrBeast', 'Cocomelon'],
-          correct: 2,
-          duration: 20
-        },
-        {
-          type: 'number',
-          text: 'In welk jaar kwam Fortnite Battle Royale uit?',
-          correct: 2017,
-          tolerance: 5,
-          duration: 20
-        },
-        {
-          type: 'choice',
-          text: 'Iemand heeft veel "rizz". Wat heeft die persoon?',
-          options: ['Veel charme om iemand te versieren', 'Veel slaap nodig', 'Veel volgers', 'Veel geluk bij het gamen'],
+          text: 'Hoe noemen de twee inbrekers in Home Alone zichzelf?',
+          options: ['De Natte Bandieten', 'De Kerstdieven', 'De Sneeuwboeven', 'De Nachtuilen'],
           correct: 0,
           duration: 20,
-          note: 'Opa had het vroeger ook. Zegt hij.'
+          note: 'The Wet Bandits! Ze lieten overal de kraan openstaan.'
         },
         {
           type: 'choice',
-          text: 'Op welk platform begon "Skibidi Toilet"?',
-          options: ['TikTok', 'Twitch', 'Snapchat', 'YouTube'],
-          correct: 3,
-          duration: 20
-        },
-        {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
-          type: 'choice',
-          text: 'Hoe noemt oma elke spelconsole?',
-          options: ['Dat bakje', 'Dat computerspelletje', 'De pleesteesjen', 'Dat ding van de televisie'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Voor oma is alles "dat bakje".'
-        },
-        {
-          type: 'order',
-          text: 'Welke game kwam het eerst uit?',
-          hint: 'van oud naar nieuw',
-          items: ['Minecraft', 'Grand Theft Auto V', 'Fortnite', 'Among Us'],
-          duration: 35
-        },
-        {
-          type: 'choice',
-          text: 'Jongeren roepen "six-seven!" (6-7). Wat betekent het?',
-          options: ['Een cheatcode in Roblox', 'Eigenlijk niets, het is gewoon een meme', 'Een score in EA FC', 'Het is tijd om te eten'],
-          correct: 1,
-          duration: 20,
-          note: 'Niemand weet waarom. Zij ook niet.'
-        },
-        {
-          type: 'choice',
-          text: 'Welke "Italian brainrot"-figuur is een ballerina met een kopje koffie als hoofd?',
-          options: ['Tralalero Tralala', 'Tung Tung Tung Sahur', 'Ballerina Cappuccina', 'Bombardiro Crocodilo'],
+          text: 'In welke stad raakt Kevin verloren in Home Alone 2?',
+          options: ['Chicago', 'Los Angeles', 'New York', 'Miami'],
           correct: 2,
-          duration: 20
+          duration: 15
         },
         {
-          type: 'number',
-          text: 'Hoeveel spelers starten in één klassieke match van Fortnite Battle Royale?',
-          correct: 100,
-          tolerance: 60,
+          type: 'choice',
+          text: 'Welke acteur speelt de grote elf Buddy in de film "Elf"?',
+          options: ['Jim Carrey', 'Will Ferrell', 'Adam Sandler', 'Ben Stiller'],
+          correct: 1,
           duration: 20
         },
         {
           type: 'text',
-          text: 'Op welk gameplatform betaal je met Robux?',
-          answers: ['Roblox'],
+          text: 'Hoe heet de trouwe hond van de Grinch?',
+          answers: ['Max'],
           duration: 25
         },
         {
+          type: 'text',
+          text: 'Hoe heet de gierige oude man in "A Christmas Carol"?',
+          answers: ['Scrooge', 'Ebenezer Scrooge', 'Ebenezer'],
+          duration: 30,
+          note: 'Weetje: Dagobert Duck heet in het Engels Scrooge McDuck, naar hem genoemd!'
+        },
+        {
+          type: 'order',
+          text: 'Welke kerstfilm kwam het eerst uit?',
+          hint: 'van oud naar nieuw',
+          items: ["It's a Wonderful Life", 'Home Alone', 'The Polar Express', 'Klaus'],
+          duration: 35
+        },
+        {
+          type: 'text',
+          text: 'Raad de kerstfilm:  🚂 ❄️ 🎅 🔔',
+          answers: ['The Polar Express', 'Polar Express', 'De Polar Express', 'Polar Expres'],
+          duration: 30
+        },
+        {
           type: 'choice',
-          text: 'Wie speelt de meesterdief Assane Diop in de Netflix-serie "Lupin"?',
-          options: ['Omar Sy', 'Idris Elba', 'Vincent Cassel', 'Matthias Schoenaerts'],
+          text: 'Is Die Hard een kerstfilm?',
+          options: ['Ja', 'Nee', 'Ja, natuurlijk', 'Ik heb hem nooit gezien'],
           correct: 0,
-          duration: 20
+          allCorrect: true,
+          noPoints: true,
+          duration: 15,
+          note: 'Hij speelt zich af op een kerstfeestje. De discussie blijft.'
         }
       ]
     },
 
     // ===================== RONDE 3 =====================
     {
-      id: 'wieishet',
-      kind: 'whois',
-      name: 'Wie is het?',
-      explain: [
-        'Maak op je gsm een profiel: je lievelingskleur, je lievelingsdier, wat bij je past en een kleine hint.',
-        'De helft van de profielen komt op het grote scherm. Iedereen raadt: wie is dit?',
-        'Goed geraden geeft punten. Is het jouw profiel? Sst… laat niets merken!'
-      ],
-      desc: 'Maak een mysterieus profiel van jezelf',
-      // Eigenschappen die spelers kunnen aanzetten (ze kiezen er hoogstens maxTraits)
-      traits: ['Sportief', 'Creatief', 'Jong', 'Oud', 'Grappig', 'Rustig', 'Luid', 'Slim', 'Koppig', 'Zoetekauw',
-        'Vroege vogel', 'Nachtuil', 'Muzikaal', 'Gamer', 'Avontuurlijk', 'Huismus', 'Keukenprins(es)', 'Dierenvriend'],
-      maxTraits: 4,
-      writeSeconds: 120, // tijd om je profiel in te vullen
-      guessSeconds: 20, // tijd om te raden, per hint
-      share: 0.5, // de helft van de spelers komt aan bod
-      totalPoints: 12000, // samen te verdienen over alle hints (per hint max. 1000)
-      wrongShare: 0.1 // fout geraden: 10% van de punten als troost
-    },
-
-    // ===================== RONDE 4 =====================
-    {
-      id: 'teamspel',
-      kind: 'teams',
-      name: 'Teamspel',
-      explain: [
-        'Kies op je gsm: team 1 of team 2.',
-        'We spelen samen een spel in het echt. Doe je best voor je team!',
-        'Het winnende team krijgt 3000 punten per persoon, het andere team 1000.'
-      ],
-      desc: 'Kies team 1 of team 2',
-      teamNames: ['Team 1', 'Team 2'],
-      winPoints: 3000,
-      losePoints: 1000
-    },
-
-    // ===================== RONDE 5 =====================
-    {
-      id: 'wereldbol',
-      kind: 'globe',
-      name: 'Ver van iedereen',
-      desc: 'Kies een plek op de wereldbol',
-      explain: [
-        'Draai de wereldbol op je gsm en tik op een plek op het land. Water telt niet!',
-        'Het doel: zo ver mogelijk van alle anderen zitten. Waar zou niemand anders kiezen?',
-        'Wie het verst van zijn dichtste buur zit, krijgt de meeste punten.'
-      ],
-      seconds: 60,
-      maxPoints: 2000 // voor wie het verst van iedereen zit; de rest krijgt naar verhouding
-    },
-
-    // ===================== RONDE 6 =====================
-    // Heb je wel opgelet dit weekend? Vul hier zelf vragen bij over wat er gebeurd is.
-    // De feiten over de hoeve komen van toeristische websites: kijk ze ter plaatse even na.
-    {
-      id: 'opgelet',
+      id: 'wereld',
       kind: 'quiz',
-      name: 'Heb je wel opgelet?',
+      name: 'Kerst rond de wereld',
       maxPoints: 1000,
       explain: [
-        'Deze ronde gaat over dit weekend zelf: de plek, de mensen en wat er gebeurd is.',
-        'Wie overal bij was en goed oplette, heeft nu een voordeel.',
+        'Niet iedereen viert Kerstmis zoals wij. Deze ronde reist rond de wereld.',
+        'Soms moet je een plek aanduiden op de kaart.',
         'Juist én snel? Dan krijg je de meeste punten!'
       ],
       questions: [
         {
           type: 'choice',
-          text: 'Wat is de officiële naam van de vakantiehoeve waar we logeren?',
-          options: ['De Schone Schaapjes', 'Open Huis', "'t Schaapshof", 'Hoeve De Doontjes'],
-          correct: 1,
-          duration: 20
+          text: 'In welk land eten heel veel mensen op kerstavond KFC?',
+          options: ['Japan', 'Amerika', 'Brazilië', 'Australië'],
+          correct: 0,
+          duration: 20,
+          note: 'Wie wil aanschuiven, bestelt best weken op voorhand!'
         },
-        { dynamic: 'playerCount' },
+        {
+          type: 'choice',
+          text: 'Wie brengt in Italië op 6 januari cadeautjes, vliegend op een bezem?',
+          options: ['La Befana', 'Babbo Natale', 'Il Grinch', 'Santa Lucia'],
+          correct: 0,
+          duration: 20,
+          note: 'Een vriendelijke heks. Stoute kinderen krijgen een stukje kool.'
+        },
+        {
+          type: 'choice',
+          text: 'In welk land ligt het officiële "Dorp van de Kerstman"?',
+          options: ['Noorwegen', 'Zweden', 'IJsland', 'Finland'],
+          correct: 3,
+          duration: 20,
+          note: 'In Rovaniemi, op de poolcirkel. Je kunt er zijn post versturen.'
+        },
         {
           type: 'location',
-          text: 'Waar ligt Staden?',
-          map: 'belgie',
-          lat: 50.975,
-          lon: 3.014,
-          label: 'Staden',
+          text: 'Waar ligt Straatsburg, de "hoofdstad van Kerstmis" met een van de oudste kerstmarkten?',
+          map: 'europa',
+          lat: 48.5734,
+          lon: 7.7521,
+          label: 'Straatsburg',
           duration: 25
         },
         {
           type: 'choice',
-          text: 'Wat kun je op deze hoeve NIET doen?',
-          options: ['Zwemmen in een vijver', 'Vissen', 'Skiën', 'Wandelen in de boomgaard'],
-          correct: 2,
-          duration: 20,
-          note: 'Tenzij het heel hard sneeuwt.'
-        },
-        { dynamic: 'previousQuestion' },
-        {
-          type: 'number',
-          text: 'Hoeveel mensen kunnen er op deze hoeve in totaal blijven slapen?',
-          correct: 60,
-          tolerance: 40,
-          duration: 20
-        },
-        {
-          type: 'choice',
-          text: 'In welk tv-programma was deze hoeve te zien?',
-          options: ['Boer zkt Vrouw', 'Met Vier in Bed', 'Komen Eten', 'Huizenjagers'],
-          correct: 1,
-          duration: 20
-        },
-        { dynamic: 'teamWinner' },
-        {
-          type: 'text',
-          text: 'In welke straat ligt de hoeve?',
-          answers: ['Ieperstraat', 'Ieperstraat 157', 'Ieper straat'],
-          duration: 30
-        },
-        {
-          type: 'number',
-          text: 'Welke score krijgt deze hoeve op Google? (op 5, bv. 3,9)',
-          correct: 4.6,
-          tolerance: 1.5,
-          duration: 20
-        },
-        {
-          type: 'number',
-          text: 'Hoeveel reviews heeft de hoeve ongeveer op Google?',
-          correct: 138,
-          tolerance: 120,
-          duration: 20
-        },
-        {
-          type: 'number',
-          text: 'Hoeveel kinderen hebben de eigenaars, Koen en Alexia?',
-          correct: 8,
-          tolerance: 5,
-          duration: 20,
-          note: 'Dat is bijna een volledige voetbalploeg.'
-        },
-        {
-          type: 'choice',
-          text: 'Welke dieren worden op deze hoeve gekweekt?',
-          options: ["Lama's", 'Struisvogels', 'Schapen', 'Varkens'],
+          text: 'Welk seizoen is het met Kerstmis in Australië?',
+          options: ['Winter', 'Lente', 'Zomer', 'Herfst'],
           correct: 2,
           duration: 15,
-          note: 'Schone schaapjes, uiteraard.'
+          note: 'Kerstman in korte broek, op het strand!'
         },
         {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
+          type: 'number',
+          text: 'In IJsland komen er voor Kerstmis ondeugende kerstkabouters op bezoek. Hoeveel?',
+          correct: 13,
+          tolerance: 9,
+          duration: 20,
+          note: 'Dertien! Eén van hen likt stiekem de potten uit.'
+        },
+        {
           type: 'choice',
-          text: 'Wie heeft dit weekend het meest gegeten?',
-          options: ['Ik niet', 'Zeker ik niet', 'Degene naast mij', 'Wie dit nu voorleest'],
+          text: 'Welk land schenkt Londen elk jaar de grote kerstboom op Trafalgar Square?',
+          options: ['Noorwegen', 'Zwitserland', 'Canada', 'België'],
           correct: 0,
+          duration: 20,
+          note: 'Als bedankje voor de hulp tijdens de Tweede Wereldoorlog.'
+        },
+        {
+          type: 'choice',
+          text: 'Op welke dag brengt de Sint in België de cadeautjes?',
+          options: ['5 december', '6 december', '24 december', '25 december'],
+          correct: 1,
+          duration: 15
+        },
+        {
+          type: 'choice',
+          text: 'Wat is het lekkerste op kerstavond?',
+          options: ['Het eten', 'Het dessert', 'De cadeautjes', 'Alles'],
+          correct: 3,
           allCorrect: true,
           noPoints: true,
           duration: 15,
-          note: 'Kijk nu allemaal even naar je buur.'
-        },
-        { dynamic: 'leader' },
-        {
-          type: 'choice',
-          text: 'Tot wanneer duurt dit familieweekend?',
-          options: ['Zaterdagavond', 'Zondagmiddag', 'Zondagavond', 'Maandagochtend'],
-          correct: 1,
-          duration: 15
+          note: 'Juist antwoord: alles. Behalve de spruitjes.'
         }
-
-        // ---- Vul hier zelf aan met wat er dit weekend gebeurd is. Voorbeelden: ----
-        // {
-        //   type: 'number',
-        //   text: 'Hoeveel mensen zijn er dit weekend in totaal?',
-        //   correct: 48,
-        //   tolerance: 15
-        // },
-        // {
-        //   type: 'choice',
-        //   text: 'Wat aten we vrijdagavond?',
-        //   options: ['Spaghetti', 'Frietjes', 'Barbecue', 'Pizza'],
-        //   correct: 0
-        // },
-        // {
-        //   type: 'text',
-        //   text: 'Wie viel er zaterdag in de vijver?',
-        //   answers: ['Jos']
-        // }
       ]
     },
 
-    // ===================== RONDE 7 =====================
-    // Ken je de familie wel goed? Deze ronde verschijnt als "binnenkort" tot er vragen in staan.
+    // ===================== RONDE 4 =====================
     {
-      id: 'familie',
+      id: 'muziek',
       kind: 'quiz',
-      name: 'Ken je de familie?',
+      name: 'Kerstliedjes & rendieren',
       maxPoints: 1000,
       explain: [
-        'Deze ronde gaat over de familie zelf: grappige verhalen en weetjes.',
-        'Wie kent de Dhondjes (en de Segers, de Pereira\'s en alle anderen) het best?',
+        'De laatste ronde: kerstliedjes, rendieren en de Kerstman zelf.',
+        'Neurie gerust mee. Maar niet te luid, je buur moet nadenken.',
         'Juist én snel? Dan krijg je de meeste punten!'
       ],
       questions: [
         {
+          type: 'number',
+          text: 'In welk jaar kwam "All I Want for Christmas Is You" van Mariah Carey uit?',
+          correct: 1994,
+          tolerance: 15,
+          duration: 20,
+          note: 'En elk jaar staat het opnieuw in de hitlijsten.'
+        },
+        {
           type: 'choice',
-          text: 'Wie zette ooit een zak chips in de koelkast?',
-          options: ['Bart', 'Wim', 'Robin', 'Sergio'],
+          text: 'Wie zong oorspronkelijk "Last Christmas"?',
+          options: ['George Michael solo', 'Wham!', 'Queen', 'ABBA'],
           correct: 1,
-          duration: 20,
-          note: 'Lekker fris, die chips.'
-        },
-        {
-          type: 'choice',
-          text: 'Wie vergat op een familiefeest zijn eigen leeftijd?',
-          options: ['Wim', 'Osvaldo', 'Bart', 'Jasper'],
-          correct: 2,
-          duration: 20,
-          note: 'Bart, weet je het ondertussen weer?'
-        },
-        {
-          type: 'choice',
-          text: 'Welk huisdier komt het meest voor in de familie?',
-          options: ['Kat', 'Konijn', 'Goudvis', 'Hond'],
-          correct: 3,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Welke twee hebben een gigantisch hoog schaak-elo?',
-          options: ['Wim en Bart', 'Jasper en Lore', 'Sergio en Osvaldo', 'Isaac en Hasse'],
-          correct: 2,
           duration: 20
         },
         {
           type: 'choice',
-          text: 'Welke sport doet Nathan?',
-          options: ['Basket', 'Handbal', 'Dansen', 'Kickboksen'],
-          correct: 3,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Waar of niet waar: Aaron heeft ooit geprobeerd een basketbal op te eten.',
-          options: ['Waar', 'Niet waar'],
-          correct: 0,
-          duration: 15,
-          note: 'Echt waar! Smakelijk, Aaron.'
-        },
-        {
-          type: 'choice',
-          text: 'Welke sport doen Jasper en Lore?',
-          options: ['Handbal', 'Basket', 'Kickboksen', 'Volleybal'],
-          correct: 3,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Wie van deze vier doet GEEN basket?',
-          options: ['Isaac', 'Hasse', 'Robin', 'Freki'],
+          text: 'In welk land werd "Stille Nacht" geschreven?',
+          options: ['Duitsland', 'Zwitserland', 'Oostenrijk', 'België'],
           correct: 2,
           duration: 20,
-          note: 'Robin danst!'
+          note: 'In 1818, in een klein dorpje bij Salzburg.'
         },
         {
           type: 'choice',
-          text: 'Wie zwemt er ondersteboven?',
-          options: ['Kamiel', 'Ines', 'Aaron', 'Lore'],
-          correct: 0,
-          noPoints: true,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Waar of niet waar: Ines deed een backflip van een gebouw van 4 verdiepingen.',
-          options: ['Waar', 'Niet waar'],
+          text: 'Waar werd "Jingle Bells" in 1965 als eerste lied ooit gespeeld?',
+          options: ['Op de maan', 'In de ruimte', 'Op tv', 'Op de radio'],
           correct: 1,
-          noPoints: true,
-          duration: 15,
-          note: 'Niet waar. Niet thuis proberen!'
+          duration: 20,
+          note: 'Astronauten speelden het op een mondharmonica en belletjes.'
+        },
+        {
+          type: 'text',
+          text: 'Vul aan: "Rudolph the red-nosed …"',
+          answers: ['Reindeer', 'Rendier', 'Raindeer'],
+          duration: 25
         },
         {
           type: 'choice',
-          text: 'Wie heeft de luidste scheten van de familie?',
-          options: ['Samuel', 'Nathan', 'Jasper', 'Isaac'],
-          correct: 2,
-          noPoints: true,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Wie maakt elk jaar de familiequiz?',
-          options: ['Nathan', 'Samuel', 'Robin', 'Wim'],
-          correct: 1,
-          duration: 15
-        },
-        {
-          type: 'choice',
-          text: 'Wanneer werd deze quiz gemaakt?',
-          options: ['In de zomervakantie', 'Een maand geleden', 'Vorig jaar al', 'Vandaag, tussen school en het vertrek naar hier'],
-          correct: 3,
-          duration: 20
-        },
-        {
-          type: 'choice',
-          text: 'Welke sport doet Samuel tegenwoordig?',
-          options: ['Basket', 'Geen enkele meer', 'Kickboksen', 'Handbal'],
-          correct: 1,
-          duration: 15,
-          note: 'Quizzen maken is ook topsport.'
-        },
-        {
-          type: 'choice',
-          text: 'Wat is de achternaam van Sergio en Osvaldo?',
-          options: ['Pereira', 'Segers', 'Felipe', 'Dhondt'],
+          text: 'Wie componeerde het kerstballet "De Notenkraker"?',
+          options: ['Mozart', 'Beethoven', 'Tsjaikovski', 'Bach'],
           correct: 2,
           duration: 20
-        },
-        {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
-          type: 'choice',
-          text: 'Wie is het lievelingskleinkind van oma en opa?',
-          options: ['Ik', 'Ik natuurlijk', 'Zeker en vast ik', 'Dat mogen ze niet zeggen'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Oma en opa zeggen: allemaal evenveel. Wij weten beter.'
-        },
-        {
-          // Grapvraag: elk antwoord telt, niemand krijgt punten.
-          type: 'choice',
-          text: 'Wie valt er vanavond als eerste in slaap?',
-          options: ['Een van de opa\'s', 'Degene die nu geeuwt', 'De quizmaster', 'Niemand, het is feest'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Wie nu geeuwt, is verdacht.'
-        },
-        {
-          type: 'choice',
-          text: 'Welke achternaam hoort NIET bij dit familieweekend?',
-          options: ['Segers', 'Pereira', 'Skywalker', 'Dhondt'],
-          correct: 2,
-          noPoints: true,
-          duration: 15,
-          note: 'Luke, ik ben niet je nonkel.'
-        },
-        {
-          type: 'choice',
-          text: 'Welke sport doet Anaïs?',
-          options: ['Volleybal', 'Handbal', 'Dansen', 'Basket'],
-          correct: 1,
-          duration: 15
         },
         {
           type: 'number',
-          text: 'Hoeveel keer scoort Freki ongeveer per training?',
-          correct: 60,
-          tolerance: 40,
+          text: 'Hoeveel rendieren trekken de slee van de Kerstman, zonder Rudolf?',
+          correct: 8,
+          tolerance: 5,
           duration: 20,
-          note: 'De ring heeft er schrik van.'
+          note: 'Met Rudolf erbij zijn het er negen.'
+        },
+        {
+          type: 'number',
+          text: 'Hoeveel cadeaus krijg je in totaal in het lied "The Twelve Days of Christmas"?',
+          correct: 364,
+          tolerance: 300,
+          duration: 25,
+          note: '364! Waaronder heel veel vogels.'
         },
         {
           type: 'choice',
-          text: 'Osvaldo maakte zelf wijn. Hoe schreef hij de naam van Marc verkeerd?',
-          options: ['Marc Dont', 'Marc Dhont', "Marc D'Hondt", 'Mark Dhondt'],
-          correct: 1,
-          duration: 20,
-          note: 'Het is Dhondt, met dt!'
-        },
-        {
-          // Test of je oud bent: geen punten, elk antwoord telt.
-          type: 'choice',
-          text: 'Je belt iemand op. Hoe hou je je gsm vast?',
-          options: ['Tegen mijn oor', 'Plat voor mijn mond, op luidspreker'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Tegen je oor? Dan ben je officieel oud.'
-        },
-        {
-          // Elk antwoord telt als juist; daarna komt de opdracht groot op het scherm.
-          type: 'choice',
-          text: 'De quizmaster heeft dringend een assistent nodig. Wie wordt het?',
-          options: ['Hasse', 'Hasse', 'Hasse', 'Zeker en vast Hasse'],
-          correct: 0,
-          allCorrect: true,
-          noPoints: true,
-          duration: 15,
-          note: 'Hasse, kom maar naar voren! Jij bent vanaf nu de assistent van de quizmaster.'
-        },
-        {
-          type: 'choice',
-          text: 'Eerlijk zeggen: hoe leuk is deze quiz?',
-          options: ['Superleuk', 'Megaleuk', 'De beste ooit', 'Alle drie tegelijk'],
+          text: 'Wie zingt het luidst mee met "All I Want for Christmas Is You"?',
+          options: ['Ik', 'Mijn buur', 'Iedereen', 'Niemand… tot het refrein'],
           correct: 3,
           allCorrect: true,
           noPoints: true,
           duration: 15,
-          note: 'Juist antwoord. Bedankt, Samuel!'
+          note: 'Wie bij het refrein stil blijft, doet de afwas.'
         }
       ]
-    },
-
-    // ===================== RONDE 8 =====================
-    {
-      id: 'iqtest',
-      kind: 'iq',
-      name: 'IQ-test',
-      explain: [
-        'Vorm een groepje van maximaal 3, of speel alleen. Vraag iemand via je gsm.',
-        'Je krijgt 5 minuten en 50 puzzels. Kun je er eentje niet? Sla ze over!',
-        'Iedereen puzzelt op zijn eigen gsm. Je krijgt het gemiddelde van je groepje.'
-      ],
-      desc: '5 minuten puzzelen, alleen of in een groepje',
-      seconds: 300,
-      groupMax: 3
     }
   ]
 };

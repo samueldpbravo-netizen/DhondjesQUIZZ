@@ -359,14 +359,14 @@
 
   // Tussen twee rondes: telkens een ander grappig wachtzinnetje.
   const WAIT_LINES = [
-    'De quizmaster zoekt zijn bril…',
-    'Even de punten natellen. Op de vingers.',
-    'Tijd om stiekem een koekje te pakken.',
-    'De volgende ronde wordt nog warm gehouden bij de haard.',
+    'De Kerstman checkt nog even zijn lijstje…',
+    'De rendieren krijgen een wortel. Even geduld.',
+    'Tijd om stiekem een kerstkoekje te pakken.',
+    'De elfjes tellen de punten na.',
     'Rek je duimen even. Het wordt spannend.',
-    'Niet spieken bij je buur. Wij zien alles.',
-    'De schaapjes buiten supporteren voor jou.',
-    'Iemand heeft de quizmaster nog een drankje beloofd.'
+    'Niet spieken bij je buur. De Kerstman ziet alles.',
+    'Iemand heeft de quizmaster nog warme chocomelk beloofd.',
+    'Nog even, de volgende ronde zit nog ingepakt.'
   ];
   let waitKey = null;
   function renderWait(s) {

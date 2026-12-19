@@ -1,7 +1,10 @@
-# Dhondjes Quiz
+# De Grote Kerstquiz
 
-Een live quiz in chaletstijl: de host toont de vragen op een groot scherm,
+Een live kerstquiz: de host toont de vragen op een groot scherm,
 spelers doen mee op hun gsm met een code.
+
+De vorige versie (het familieweekend bij de Schone Schaapjes, in chaletstijl)
+staat op GitHub in de branch `familieweekend-2026`.
 
 ## Hoe het werkt
 
@@ -90,23 +93,29 @@ Voor meer spelers schakel je het Firebase-project over naar het Blaze-plan en ve
 2. Spelers gaan naar `https://<gebruikersnaam>.github.io/<repo>/`,
    de host naar `.../host.html`.
 
-## De acht rondes
+## De vier rondes
 
-Alle instellingen (tijden, punten, uitlegteksten) staan in `js/quiz-data.js`.
-Voor elke ronde komt eerst een uitlegpagina met drie stappen op het grote scherm.
+Alle vragen, tijden en uitlegteksten staan in `js/quiz-data.js`.
+Voor elke ronde komt eerst een uitlegpagina op het grote scherm.
 De host kiest zelf de volgorde: klik in het keuzescherm op de ronde die je nu wilt spelen.
-Het rondenummer op de uitlegpagina volgt die volgorde.
 
-| Ronde | Hoe het werkt |
+| Ronde | Inhoud |
 | --- | --- |
-| 1. Algemene kennis | 15 vragen, max. 600 punten per vraag |
-| 2. Jong & online | 16 vragen over games, platformen, memes en series, max. 700 punten per vraag |
-| 3. Wie is het? | Iedereen maakt op zijn gsm een profiel: lievelingskleur (zelf te mengen), lievelingsdier, tot 4 eigenschappen en een kleine hint. De helft van de spelers komt aan bod: hun profiel verschijnt en de rest kiest wie het is. Wie geraden moet worden, krijgt voor dat profiel geen punten. |
-| 4. Teamspel | Iedereen kiest team 1 of team 2. Jullie spelen het spel in het echt; de host klikt daarna op het winnende team. Winnaars 3000 punten, verliezers 1000. |
-| 5. Ver van iedereen | Iedereen kiest een plek op het land op een draaibare wereldbol. Wie het verst van zijn dichtste buur zit, krijgt 2000 punten; de rest naar verhouding. |
-| 6. Heb je wel opgelet? | Vragen over het weekend en de hoeve. Vier vragen vullen zichzelf in: hoeveel mensen zijn er ingelogd, wat was de vorige vraag, welk team won het teamspel, wie staat er eerste. Vul zelf aan met wat er gebeurd is. |
-| 7. Ken je de familie? | 21 vragen met weetjes over de familie. Zes daarvan zijn voor de fun en geven geen punten. |
-| 8. IQ-test | Spelers vormen groepjes van max. 3 (of spelen alleen). 5 minuten, 50 puzzels, overslaan mag. Iedereen puzzelt op zijn eigen gsm en krijgt het gemiddelde van zijn groepje. |
+| Hoe Kerstmis begon | 9 vragen over de oorsprong en tradities van Kerstmis |
+| Kerstfilms | 9 vragen over Home Alone, Elf, de Grinch en meer |
+| Kerst rond de wereld | 9 vragen over hoe Kerstmis gevierd wordt in andere landen |
+| Kerstliedjes & rendieren | 9 vragen over kerstmuziek, rendieren en de Kerstman |
+
+Elke ronde eindigt met een grapvraag die geen punten geeft.
+
+### Het kerstthema
+
+- **Achtergrond:** een getekende kerstkamer met een versierde boom, knipperende lichtjes,
+  sneeuw achter het raam en een haardvuur met kousen (`js/scene.js`).
+- **Sneeuw en confetti:** `js/fx.js`.
+- **Muziek:** een speeldoos met Jingle Bells en Deck the Halls (beide vrij van auteursrechten)
+  en arrensleebelletjes; tijdens de vragen een spannender deuntje (`js/sfx.js`).
+- **Kleuren en lettertypes:** onderaan `css/style.css`, onder "Kerstthema".
 
 ### Extra's tijdens het spel
 

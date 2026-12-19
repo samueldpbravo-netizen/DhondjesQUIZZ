@@ -1,4 +1,4 @@
-// Visuele effecten: opstijgende vonken van het haardvuur, vonkenregens en tellers.
+// Visuele effecten: vallende sneeuw, confetti in kerstkleuren en tellers.
 (function () {
   const canvas = document.createElement('canvas');
   canvas.id = 'fx';
@@ -17,21 +17,23 @@
   addEventListener('resize', resize);
   resize();
 
+  // Een sneeuwvlok (de naam "ember" is gebleven van het haardvuur-thema)
   function newEmber(anywhere) {
+    const depth = Math.random();
     return {
-      x: W * (0.45 + Math.random() * 0.6),
-      y: anywhere ? Math.random() * H : H + 10,
-      r: 0.6 + Math.random() * 1.8,
-      vy: 0.25 + Math.random() * 0.9,
-      vx: -0.5 + Math.random() * 0.5,
+      x: Math.random() * W,
+      y: anywhere ? Math.random() * H : -10,
+      r: 0.8 + depth * 2.8,
+      vy: 0.25 + depth * 1.1,
+      vx: -0.15 + Math.random() * 0.3,
       phase: Math.random() * 6.28,
-      life: 0.4 + Math.random() * 0.6
+      life: 0.35 + depth * 0.55
     };
   }
-  const EMBERS = reduce ? 0 : Math.min(70, Math.round(innerWidth / 18));
+  const EMBERS = reduce ? 0 : Math.min(110, Math.round(innerWidth / 13));
   for (let i = 0; i < EMBERS; i++) embers.push(newEmber(true));
 
-  const COLORS = ['#ffd27a', '#ffb347', '#ff8a3c', '#fff1c4', '#e8a04a'];
+  const COLORS = ['#d11a2e', '#ff4d5e', '#1f8a4c', '#4cd17a', '#ffd34d', '#fff6d0', '#ffffff'];
 
   // Vonkenregen vanaf een punt (x, y in schermpixels)
   function burst(x, y, count, power) {
@@ -81,13 +83,11 @@
 
   function frame(t) {
     g.clearRect(0, 0, W, H);
-    g.globalCompositeOperation = 'lighter';
     for (const e of embers) {
-      e.y -= e.vy;
-      e.x += e.vx + Math.sin(t / 900 + e.phase) * 0.35;
-      if (e.y < -10 || e.x < -10) Object.assign(e, newEmber(false));
-      const a = e.life * (0.55 + 0.45 * Math.sin(t / 300 + e.phase)) * Math.min(1, e.y / (H * 0.5));
-      g.fillStyle = `rgba(255,${150 + Math.round(60 * e.life)},70,${Math.max(0, a)})`;
+      e.y += e.vy;
+      e.x += e.vx + Math.sin(t / 1100 + e.phase) * 0.4;
+      if (e.y > H + 10 || e.x < -20 || e.x > W + 20) Object.assign(e, newEmber(false));
+      g.fillStyle = `rgba(255,255,255,${e.life})`;
       g.beginPath();
       g.arc(e.x, e.y, e.r, 0, 6.28);
       g.fill();
@@ -105,9 +105,19 @@
       }
       g.globalAlpha = Math.max(0, s.life);
       g.fillStyle = s.color;
-      g.beginPath();
-      g.arc(s.x, s.y, s.r, 0, 6.28);
-      g.fill();
+      if (s.r > 2) {
+        // confettisnipper die ronddraait
+        const a = t / 140 + s.x / 30;
+        g.save();
+        g.translate(s.x, s.y);
+        g.rotate(a);
+        g.fillRect(-s.r, -s.r * 0.45 * Math.abs(Math.cos(a)), s.r * 2, s.r * 0.9 * Math.abs(Math.cos(a)) + 0.5);
+        g.restore();
+      } else {
+        g.beginPath();
+        g.arc(s.x, s.y, s.r, 0, 6.28);
+        g.fill();
+      }
     }
     g.globalAlpha = 1;
     requestAnimationFrame(frame);

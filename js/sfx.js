@@ -86,16 +86,49 @@
 
 
   // ---------- Muziek ----------
-  // Een klein jazzcombo dat zichzelf speelt: lopende bas, bekkens, piano-akkoorden
-  // en af en toe een melodietje. Alles wordt per achtste noot ingepland.
+  // 'lounge': een speeldoos die kerstliedjes speelt (Jingle Bells en Deck the Halls,
+  //           allebei vrij van auteursrechten), met bas, zachte akkoorden en arrensleebelletjes.
+  // 'tense':  tijdens vragen een spannender deuntje met belletjes.
   let music = null;
   let bus = null;
-  const QUAL = { m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], M7: [0, 4, 7, 11], m: [0, 3, 7, 12] };
+  const QUAL = { m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], M7: [0, 4, 7, 11], m: [0, 3, 7, 12], M: [0, 4, 7, 12] };
   const MODES = {
-    lounge: { bpm: 88, swing: true, vol: 1, prog: [[38, 'm7'], [43, '7'], [36, 'M7'], [33, '7']] },
-    tense: { bpm: 118, swing: false, vol: 0.9, prog: [[38, 'm'], [38, 'm'], [34, 'M7'], [33, '7']] }
+    lounge: { carol: true },
+    tense: { bpm: 120, vol: 0.9, prog: [[45, 'm'], [41, 'M7'], [48, 'M'], [43, '7']] }
   };
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  // Melodie: [MIDI-noot, tellen]. Akkoorden: één per maat van 4 tellen.
+  const JB_A = [[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4]];
+  const SONGS = [
+    {
+      bpm: 116,
+      mel: [
+        ...JB_A,
+        [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [76, 1], [74, 1], [74, 1], [76, 1], [74, 2], [79, 2],
+        ...JB_A,
+        [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [79, 1], [79, 1], [77, 1], [74, 1], [72, 4]
+      ],
+      chords: [[48, 'M'], [48, 'M'], [48, 'M'], [48, 'M'], [53, 'M'], [48, 'M'], [50, '7'], [55, '7'],
+        [48, 'M'], [48, 'M'], [48, 'M'], [48, 'M'], [53, 'M'], [48, 'M'], [55, '7'], [48, 'M']]
+    },
+    {
+      bpm: 104,
+      mel: (() => {
+        const l1 = [[79, 1.5], [77, 0.5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1],
+          [74, 0.5], [76, 0.5], [77, 0.5], [74, 0.5], [76, 1.5], [74, 0.5], [72, 1], [71, 1], [72, 2]];
+        const l3 = [[74, 1.5], [76, 0.5], [77, 1], [74, 1], [76, 1.5], [77, 0.5], [79, 1], [74, 1],
+          [76, 0.5], [78, 0.5], [79, 1], [81, 0.5], [83, 0.5], [84, 1], [83, 1], [81, 1], [79, 2]];
+        const l4 = [[79, 1.5], [77, 0.5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1],
+          [81, 0.5], [81, 0.5], [81, 0.5], [81, 0.5], [79, 1.5], [77, 0.5], [76, 1], [74, 1], [72, 2]];
+        return [...l1, ...l1, ...l3, ...l4];
+      })(),
+      chords: [[48, 'M'], [48, 'M'], [55, '7'], [48, 'M'], [48, 'M'], [48, 'M'], [55, '7'], [48, 'M'],
+        [55, 'M'], [48, 'M'], [50, '7'], [55, 'M'], [48, 'M'], [48, 'M'], [53, 'M'], [48, 'M']]
+    }
+  ];
 
   function stopMusic() {
     if (!music) return;
@@ -130,11 +163,25 @@
     src.start(at);
     src.stop(at + dur + 0.02);
   }
+  // Arrensleebelletjes: een kort, helder gerinkel
+  function jingle(at, vol) {
+    mHat(at, 0.09, vol, 8200);
+    mHat(at + 0.012, 0.07, vol * 0.7, 6100);
+    mTone(5200 + Math.random() * 600, at, 0.06, vol * 0.25, 'sine');
+  }
+  // Speeldoosnoot
+  function musicBox(note, at, dur, vol) {
+    const f = hz(note);
+    mTone(f, at, dur + 0.5, vol, 'sine');
+    mTone(f * 2, at, 0.35, vol * 0.35, 'sine');
+    mTone(f * 4.07, at, 0.12, vol * 0.1, 'sine');
+  }
 
   function schedule() {
     if (!music || !ctx) return;
     if (ctx.state !== 'running') {
       music.next = 0;
+      music.events = null;
       return;
     }
     if (!bus) {
@@ -143,13 +190,59 @@
       bus.connect(master);
     }
     const M = MODES[music.mode];
+    if (M.carol) return scheduleCarol();
     const beat = 60 / M.bpm;
     if (music.next < ctx.currentTime) music.next = ctx.currentTime + 0.08;
     while (music.next < ctx.currentTime + 0.3) {
       playStep(M, music.step, music.next, beat);
-      const even = music.step % 2 === 0;
-      music.next += M.swing ? beat * (even ? 0.64 : 0.36) : beat / 2;
+      music.next += beat / 2;
       music.step++;
+    }
+  }
+
+  // Zet alle noten van het volgende liedje klaar.
+  function startSong(at) {
+    const S = SONGS[(music.song = ((music.song == null ? -1 : music.song) + 1) % SONGS.length)];
+    const ev = [];
+    let b = 0;
+    for (const [n, d] of S.mel) {
+      ev.push({ b, k: 'mel', n, d });
+      b += d;
+    }
+    S.chords.forEach(([root, q], bar) => {
+      const iv = QUAL[q];
+      ev.push({ b: bar * 4, k: 'chord', root, iv });
+      ev.push({ b: bar * 4, k: 'bass', n: root - 12 });
+      ev.push({ b: bar * 4 + 2, k: 'bass', n: root - 12 + 7 });
+      for (let i = 0; i < 8; i++) ev.push({ b: bar * 4 + i * 0.5, k: 'jingle', v: i % 2 ? 0.012 : i % 4 ? 0.022 : 0.03 });
+    });
+    ev.sort((x, y) => x.b - y.b);
+    music.events = ev;
+    music.ei = 0;
+    music.t0 = at;
+    music.beat = 60 / S.bpm;
+    music.len = Math.max(b, S.chords.length * 4) + 4; // één maat rust tussen de liedjes
+  }
+
+  function scheduleCarol() {
+    const now = ctx.currentTime;
+    if (!music.events) startSong(now + 0.15);
+    for (;;) {
+      if (music.ei >= music.events.length) {
+        const nextStart = music.t0 + music.len * music.beat;
+        if (nextStart > now + 0.3) break;
+        startSong(Math.max(nextStart, now + 0.05));
+        continue;
+      }
+      const e = music.events[music.ei];
+      const at = music.t0 + e.b * music.beat;
+      if (at > now + 0.3) break;
+      music.ei++;
+      if (at < now - 0.05) continue;
+      if (e.k === 'mel') musicBox(e.n, at, e.d * music.beat, 0.075);
+      else if (e.k === 'bass') mTone(hz(e.n), at, music.beat * 1.6, 0.11, 'triangle');
+      else if (e.k === 'chord') e.iv.slice(0, 3).forEach((x, i) => mTone(hz(e.root + 12 + x), at + i * 0.02, music.beat * 3.5, 0.018, 'sine'));
+      else if (e.k === 'jingle') jingle(at, e.v);
     }
   }
 
@@ -158,35 +251,15 @@
     const pos = step % 8;
     const [root, q] = M.prog[bar];
     const iv = QUAL[q];
-    const nextRoot = M.prog[(bar + 1) % M.prog.length][0];
     const v = M.vol;
-    if (M.swing) {
-      // lopende bas op elke tel
-      if (pos % 2 === 0) {
-        const walk = [root, root + iv[1], root + iv[2], nextRoot + (Math.random() < 0.5 ? 1 : -1)];
-        mTone(hz(walk[pos / 2]), at, beat * 0.95, 0.2 * v, 'triangle');
-      }
-      // bekken: ding, ding-a-ding
-      if ([0, 2, 3, 4, 6, 7].includes(pos)) mHat(at, 0.09, pos % 2 ? 0.02 : 0.035);
-      // piano-akkoord
-      if ((pos === 0 || pos === 3) && Math.random() < 0.8) {
-        iv.forEach((n, i) => mTone(hz(root + 24 + n), at + i * 0.012, beat * 1.3, 0.035 * v, 'sine'));
-      }
-      // melodie
-      if (Math.random() < 0.28) {
-        const pool = [...iv, 14, 12 + iv[1]];
-        const n = root + 36 + pool[Math.floor(Math.random() * pool.length)];
-        mTone(hz(n), at, beat * 0.9, 0.05 * v, 'sine');
-        mTone(hz(n) * 2, at, beat * 0.3, 0.012 * v, 'sine');
-      }
-    } else {
-      // stuwende bas op elke achtste
-      mTone(hz(root + (pos % 2 ? 12 : 0)), at, beat * 0.42, 0.17 * v, 'triangle');
-      mHat(at, 0.05, pos % 2 ? 0.018 : 0.03);
-      if (pos === 2 || pos === 6) mHat(at, 0.12, 0.05, 1800);
-      if (pos === 0 || pos === 5) iv.slice(0, 3).forEach((n) => mTone(hz(root + 24 + n), at, beat * 0.5, 0.03 * v, 'sine'));
-      if (Math.random() < 0.14) mTone(hz(root + 36 + iv[Math.floor(Math.random() * 3)]), at, beat * 0.6, 0.04 * v, 'sine');
-    }
+    // stuwende bas op elke achtste
+    mTone(hz(root + (pos % 2 ? 12 : 0)), at, beat * 0.42, 0.16 * v, 'triangle');
+    // belletjes
+    jingle(at, pos % 2 ? 0.016 : 0.03);
+    if (pos === 2 || pos === 6) mHat(at, 0.12, 0.045, 1800);
+    // klokkenspel: een snel arpeggio aan het begin van elke halve maat
+    if (pos === 0 || pos === 4) iv.slice(0, 3).forEach((n, i) => musicBox(root + 24 + n, at + i * beat * 0.17, beat * 0.3, 0.035 * v));
+    if (Math.random() < 0.12) musicBox(root + 36 + iv[Math.floor(Math.random() * 3)], at, beat * 0.5, 0.03 * v);
   }
 
   const N = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5 };
