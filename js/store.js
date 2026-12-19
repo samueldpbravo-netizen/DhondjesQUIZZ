@@ -104,33 +104,32 @@
   Store.ready = Promise.resolve();
   Store.get = (p) => Promise.resolve(getAt(read(), p));
   // Als twee tabbladen op precies hetzelfde moment schrijven, kan de ene de andere
-  // overschrijven. Daarom kijken we kort daarna of alles bewaard is, en zo niet: opnieuw.
-  const verify = (pairs, tries) => {
+  // ongedaan maken. Daarom kijken we kort daarna of onze waarde teruggedraaid werd
+  // naar wat er vóór onze schrijfactie stond; alleen dan schrijven we opnieuw.
+  // Een latere schrijfactie (van dit of een ander tabblad) wordt nooit overschreven.
+  const norm = (v) => {
+    const t = {};
+    setAt(t, 'x', v);
+    return JSON.stringify(getAt(t, 'x'));
+  };
+  const writeSafe = (pairs, tries) => {
+    let before = [];
+    const r = write((t) => {
+      before = pairs.map(([pp]) => JSON.stringify(getAt(t, pp)));
+      pairs.forEach(([pp, v]) => setAt(t, pp, v));
+    });
     setTimeout(() => {
       const tree = read();
-      const expect = (v) => {
-        const t = {};
-        setAt(t, 'x', v);
-        return getAt(t, 'x');
-      };
-      const lost = pairs.filter(([pp, v]) => JSON.stringify(getAt(tree, pp)) !== JSON.stringify(expect(v)));
-      if (!lost.length || tries <= 0) return;
-      write((t) => lost.forEach(([pp, v]) => setAt(t, pp, v)));
-      verify(lost, tries - 1);
+      const lost = pairs.filter(([pp, v], i) => {
+        const now = JSON.stringify(getAt(tree, pp));
+        return now !== norm(v) && now === before[i];
+      });
+      if (lost.length && tries > 0) writeSafe(lost, tries - 1);
     }, 40 + Math.random() * 160);
-  };
-  Store.set = (p, v) => {
-    const val = clean(v);
-    const r = write((t) => setAt(t, p, val));
-    verify([[p, val]], 3);
     return r;
   };
-  Store.update = (p, obj) => {
-    const pairs = Object.keys(obj).map((k) => [p + '/' + k, clean(obj[k])]);
-    const r = write((t) => pairs.forEach(([pp, v]) => setAt(t, pp, v)));
-    verify(pairs, 3);
-    return r;
-  };
+  Store.set = (p, v) => writeSafe([[p, clean(v)]], 3);
+  Store.update = (p, obj) => writeSafe(Object.keys(obj).map((k) => [p + '/' + k, clean(obj[k])]), 3);
   Store.remove = (p) => Store.set(p, null);
   Store.on = (p, cb) => {
     const l = { path: p, cb, last: undefined };

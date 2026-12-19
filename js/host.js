@@ -76,8 +76,9 @@
   // ---------- Startscherm, geluid en muziek ----------
   function setMusic() {
     if (!opened) return;
+    if (!SFX.musicOn) return SFX.music(null);
     const p = state().phase;
-    SFX.music(['question', 'hide-seek', 'iq-play'].includes(p) ? 'tense' : 'lounge');
+    SFX.music(['question', 'hide-seek', 'iq-play', 'mg-play'].includes(p) ? 'tense' : 'lounge');
   }
   $('#openBtn').onclick = () => {
     SFX.unlock();
@@ -87,6 +88,14 @@
     setMusic();
     $('#curtain').classList.add('open');
   };
+  const musicBtn = $('#musicBtn');
+  const paintMusic = () => (musicBtn.textContent = 'Muziek: ' + (SFX.musicOn ? 'aan' : 'uit'));
+  musicBtn.onclick = () => {
+    SFX.setMusicOn(!SFX.musicOn);
+    paintMusic();
+    setMusic();
+  };
+  paintMusic();
   const soundBtn = $('#soundBtn');
   const paintSound = () => (soundBtn.textContent = 'Geluid: ' + (SFX.muted ? 'uit' : 'aan'));
   soundBtn.onclick = () => {

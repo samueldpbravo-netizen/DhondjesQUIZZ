@@ -5,9 +5,24 @@
   let master = null;
   let fire = null;
   let muted = false;
+  let musicOn = true;
   try {
     muted = localStorage.getItem('quiz-muted') === '1';
+    musicOn = localStorage.getItem('quiz-music') !== '0';
   } catch (e) {}
+
+  // Eigen muziek? Zet een bestand media/muziek.mp3 in de map; dan speelt dat in een lus
+  // in plaats van de ingebouwde kerstliedjes.
+  let fileAudio = null;
+  if (window.fetch && /host\.html/.test(location.pathname)) {
+    fetch('media/muziek.mp3', { method: 'HEAD' })
+      .then((r) => {
+        if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
+        fileAudio = new Audio('media/muziek.mp3');
+        fileAudio.loop = true;
+      })
+      .catch(() => {});
+  }
 
   function ac() {
     if (!ctx) {
@@ -102,6 +117,20 @@
   const JB_A = [[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4]];
   const SONGS = [
     {
+      // We Wish You a Merry Christmas (3/4, begint met een opmaat van 1 tel)
+      bpm: 132,
+      bpb: 3,
+      offset: 1,
+      mel: [
+        [67, 1],
+        [72, 1], [72, 0.5], [74, 0.5], [72, 0.5], [71, 0.5], [69, 1], [69, 1], [69, 1],
+        [74, 1], [74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5], [71, 1], [67, 1], [67, 1],
+        [76, 1], [76, 0.5], [77, 0.5], [76, 0.5], [74, 0.5], [72, 1], [69, 1], [67, 0.5], [67, 0.5],
+        [69, 1], [74, 1], [71, 1], [72, 3]
+      ],
+      chords: [[48, 'M'], [53, 'M'], [50, '7'], [55, 'M'], [52, '7'], [57, 'm'], [55, '7'], [48, 'M']]
+    },
+    {
       bpm: 116,
       mel: [
         ...JB_A,
@@ -186,7 +215,7 @@
     }
     if (!bus) {
       bus = ctx.createGain();
-      bus.gain.value = 0.55;
+      bus.gain.value = 0.85;
       bus.connect(master);
     }
     const M = MODES[music.mode];
@@ -209,19 +238,22 @@
       ev.push({ b, k: 'mel', n, d });
       b += d;
     }
+    const bpb = S.bpb || 4;
+    const off = S.offset || 0;
     S.chords.forEach(([root, q], bar) => {
       const iv = QUAL[q];
-      ev.push({ b: bar * 4, k: 'chord', root, iv });
-      ev.push({ b: bar * 4, k: 'bass', n: root - 12 });
-      ev.push({ b: bar * 4 + 2, k: 'bass', n: root - 12 + 7 });
-      for (let i = 0; i < 8; i++) ev.push({ b: bar * 4 + i * 0.5, k: 'jingle', v: i % 2 ? 0.012 : i % 4 ? 0.022 : 0.03 });
+      const b0 = off + bar * bpb;
+      ev.push({ b: b0, k: 'chord', root, iv, d: bpb });
+      ev.push({ b: b0, k: 'bass', n: root - 12 });
+      ev.push({ b: b0 + (bpb === 3 ? 1 : 2), k: 'bass', n: root - 12 + 7 });
+      for (let i = 0; i < bpb * 2; i++) ev.push({ b: b0 + i * 0.5, k: 'jingle', v: i % 2 ? 0.014 : i % 4 ? 0.026 : 0.036 });
     });
     ev.sort((x, y) => x.b - y.b);
     music.events = ev;
     music.ei = 0;
     music.t0 = at;
     music.beat = 60 / S.bpm;
-    music.len = Math.max(b, S.chords.length * 4) + 4; // één maat rust tussen de liedjes
+    music.len = Math.max(b, off + S.chords.length * bpb) + bpb; // één maat rust tussen de liedjes
   }
 
   function scheduleCarol() {
@@ -239,9 +271,9 @@
       if (at > now + 0.3) break;
       music.ei++;
       if (at < now - 0.05) continue;
-      if (e.k === 'mel') musicBox(e.n, at, e.d * music.beat, 0.075);
-      else if (e.k === 'bass') mTone(hz(e.n), at, music.beat * 1.6, 0.11, 'triangle');
-      else if (e.k === 'chord') e.iv.slice(0, 3).forEach((x, i) => mTone(hz(e.root + 12 + x), at + i * 0.02, music.beat * 3.5, 0.018, 'sine'));
+      if (e.k === 'mel') musicBox(e.n, at, e.d * music.beat, 0.12);
+      else if (e.k === 'bass') mTone(hz(e.n), at, music.beat * 1.6, 0.14, 'triangle');
+      else if (e.k === 'chord') e.iv.slice(0, 3).forEach((x, i) => mTone(hz(e.root + 12 + x), at + i * 0.02, music.beat * (e.d - 0.4), 0.03, 'triangle'));
       else if (e.k === 'jingle') jingle(at, e.v);
     }
   }
@@ -368,12 +400,33 @@
 
     // Achtergrondmuziek: 'lounge' = rustige jazz, 'tense' = spannender tijdens vragen
     music(mode) {
+      if (!musicOn) mode = null;
+      if (fileAudio) {
+        stopMusic();
+        if (!mode) return fileAudio.pause();
+        fileAudio.volume = muted ? 0 : mode === 'tense' ? 0.3 : 0.55;
+        fileAudio.play().catch(() => {});
+        return;
+      }
       if (!mode) return stopMusic();
       if (music && music.mode === mode) return;
       stopMusic();
       const c = ac();
       if (!c) return;
       music = { mode, step: 0, next: 0, timer: setInterval(schedule, 70) };
+    },
+    get musicOn() {
+      return musicOn;
+    },
+    setMusicOn(on) {
+      musicOn = on;
+      try {
+        localStorage.setItem('quiz-music', on ? '1' : '0');
+      } catch (e) {}
+      if (!on) {
+        stopMusic();
+        if (fileAudio) fileAudio.pause();
+      }
     },
 
     get muted() {
@@ -385,6 +438,7 @@
         localStorage.setItem('quiz-muted', m ? '1' : '0');
       } catch (e) {}
       if (master) master.gain.value = m ? 0 : 0.9;
+      if (fileAudio) fileAudio.volume = m ? 0 : 0.55;
     },
     unlock
   };

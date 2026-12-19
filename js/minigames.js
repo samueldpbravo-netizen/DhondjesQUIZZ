@@ -63,7 +63,7 @@
 
   // 2. Sneeuwbal-reflex: wacht tot de sneeuwbal verschijnt en tik zo snel mogelijk (5 pogingen).
   G.reflex = (box, api) => {
-    const TRIES = 5;
+    const TRIES = 10;
     const times = [];
     let phase = 'idle';
     let t0 = 0;
@@ -329,6 +329,184 @@
     return () => {
       alive = false;
       timers.forEach(clearTimeout);
+      stopWatch();
+    };
+  };
+
+  // 6. Cadeaudoku (zoals Meowdoku): zet in elk kleurvak precies één cadeau.
+  //    Eén cadeau per rij en per kolom, en cadeaus raken elkaar niet, ook niet schuin.
+  //    Alle groepen krijgen dezelfde puzzels (zelfde startgetal), steeds een beetje groter.
+  function seeded(seed) {
+    let x = Math.abs(Math.floor(seed)) % 2147483647 || 1;
+    return () => (x = (x * 16807) % 2147483647) / 2147483647;
+  }
+  function dokuSolve(N, reg, limit) {
+    let count = 0;
+    const cols = new Array(N).fill(false);
+    const regs = new Array(N).fill(false);
+    (function row(r, prev) {
+      if (count >= limit) return;
+      if (r === N) return void count++;
+      for (let c = 0; c < N; c++) {
+        const g = reg[r * N + c];
+        if (cols[c] || regs[g] || (prev >= 0 && Math.abs(c - prev) <= 1)) continue;
+        cols[c] = regs[g] = true;
+        row(r + 1, c);
+        cols[c] = regs[g] = false;
+        if (count >= limit) return;
+      }
+    })(0, -1);
+    return count;
+  }
+  function dokuMake(N, rnd) {
+    for (let attempt = 0; attempt < 5000; attempt++) {
+      // 1. een geldige plaatsing van N cadeaus
+      let q = null;
+      for (let t = 0; t < 200 && !q; t++) {
+        const p = [];
+        const used = new Set();
+        for (let r = 0; r < N; r++) {
+          const opts = [...Array(N).keys()].filter((c) => !used.has(c) && (r === 0 || Math.abs(c - p[r - 1]) > 1));
+          if (!opts.length) break;
+          const c = opts[Math.floor(rnd() * opts.length)];
+          p.push(c);
+          used.add(c);
+        }
+        if (p.length === N) q = p;
+      }
+      // 2. vanuit elk cadeau een kleurvak laten groeien
+      const reg = new Array(N * N).fill(-1);
+      const front = [];
+      q.forEach((c, r) => {
+        reg[r * N + c] = r;
+        front.push(r * N + c);
+      });
+      let todo = N * N - N;
+      while (todo > 0) {
+        const i = Math.floor(rnd() * front.length);
+        const cell = front[i];
+        const r = Math.floor(cell / N);
+        const c = cell % N;
+        const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && reg[a * N + b] < 0);
+        if (!nb.length) {
+          front.splice(i, 1);
+          continue;
+        }
+        const [a, b] = nb[Math.floor(rnd() * nb.length)];
+        reg[a * N + b] = reg[cell];
+        front.push(a * N + b);
+        todo--;
+      }
+      // 3. alleen houden als er precies één oplossing is
+      if (dokuSolve(N, reg, 2) === 1) return reg;
+    }
+    return null;
+  }
+  const DOKU_COLORS = ['#e8737a', '#f2bd4c', '#7cc77c', '#6aaee8', '#b48ad8', '#f39ac0', '#4fbfb0', '#c9a27a'];
+  const DOKU_SIZES = [5, 5, 6, 6, 7, 7, 8, 8, 8, 8];
+
+  G.gifts = (box, api) => {
+    const rnd = seeded(api.seed || api.endAt);
+    let level = 0;
+    let solved = 0;
+    let points = 0;
+    let alive = true;
+    let N = 0;
+    let reg = null;
+    let marks = [];
+    const info = h('p', { class: 'mg-info' });
+    const rules = h(
+      'div',
+      { class: 'doku-rules' },
+      h('span', {}, '1 cadeau per kleur'),
+      h('span', {}, '1 per rij en kolom'),
+      h('span', {}, 'Cadeaus raken elkaar niet, ook niet schuin')
+    );
+    const grid = h('div', { class: 'doku' });
+    fill(box, rules, info, grid, h('p', { class: 'hint small-text' }, 'Tik één keer voor ✕, twee keer voor 🎁, drie keer om leeg te maken.'));
+    const label = () => `${solved} ${solved === 1 ? 'puzzel' : 'puzzels'}`;
+
+    function clashes() {
+      const gifts = [];
+      marks.forEach((m, i) => m === 2 && gifts.push(i));
+      const bad = new Set();
+      for (const a of gifts) {
+        for (const b of gifts) {
+          if (a >= b) continue;
+          const ra = Math.floor(a / N);
+          const ca = a % N;
+          const rb = Math.floor(b / N);
+          const cb = b % N;
+          if (ra === rb || ca === cb || reg[a] === reg[b] || (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1)) {
+            bad.add(a);
+            bad.add(b);
+          }
+        }
+      }
+      return { gifts, bad };
+    }
+    function paint() {
+      const { gifts, bad } = clashes();
+      [...grid.children].forEach((el, i) => {
+        el.textContent = marks[i] === 2 ? '🎁' : marks[i] === 1 ? '✕' : '';
+        el.classList.toggle('has-gift', marks[i] === 2);
+        el.classList.toggle('clash', bad.has(i));
+      });
+      info.textContent = `Puzzel ${level + 1}: ${gifts.length} / ${N} 🎁`;
+      if (gifts.length === N && !bad.size) win();
+    }
+    function win() {
+      alive = false;
+      solved++;
+      points += N * 100;
+      grid.classList.add('solved');
+      SFX.good();
+      FX.burstAt(grid, 80, 8);
+      info.textContent = 'Opgelost!';
+      api.report(points, label());
+      setTimeout(() => {
+        if (left(api) <= 0) return;
+        level++;
+        alive = true;
+        start();
+      }, 1100);
+    }
+    function start() {
+      N = DOKU_SIZES[Math.min(level, DOKU_SIZES.length - 1)];
+      reg = dokuMake(N, rnd);
+      marks = new Array(N * N).fill(0);
+      grid.classList.remove('solved');
+      grid.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${N}, minmax(0, 1fr))`;
+      grid.replaceChildren(
+        ...reg.map((g, i) => {
+          const c = h('button', { type: 'button', class: 'doku-cell', style: `background:${DOKU_COLORS[g % DOKU_COLORS.length]}` });
+          // dikkere rand waar een ander kleurvak begint
+          const r = Math.floor(i / N);
+          const col = i % N;
+          if (col < N - 1 && reg[i + 1] !== g) c.classList.add('edge-r');
+          if (r < N - 1 && reg[i + N] !== g) c.classList.add('edge-b');
+          c.onclick = () => {
+            if (!alive) return;
+            marks[i] = (marks[i] + 1) % 3;
+            SFX.click();
+            paint();
+          };
+          return c;
+        })
+      );
+      paint();
+    }
+    const stopWatch = watch(api, () => {
+      alive = false;
+      grid.classList.add('solved');
+      info.textContent = 'Tijd om! ' + label();
+      api.report(points, label(), true);
+    });
+    api.report(0, label());
+    start();
+    return () => {
+      alive = false;
       stopWatch();
     };
   };

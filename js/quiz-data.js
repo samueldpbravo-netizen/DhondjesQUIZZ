@@ -13,7 +13,8 @@
 //   'iq'     IQ-test: 5 minuten puzzels oplossen (puzzels in js/iq-puzzles.js).
 //   'minigame'  een spelletje op de gsm (code in js/minigames.js):
 //            game: 'catch' (cadeaus vangen), 'reflex' (sneeuwbal-reflex), 'memory',
-//                  'words' (kerstwoorden ontwarren), 'simon' (kerstlichtjes onthouden)
+//                  'words' (kerstwoorden ontwarren), 'simon' (kerstlichtjes onthouden),
+//                  'gifts' (cadeaudoku, zoals Meowdoku)
 //            seconds: speeltijd, how: korte uitleg. De beste groep krijgt maxPoints,
 //            de rest naar verhouding.
 //  Deze kerstquiz gebruikt alleen 'quiz'-rondes; de andere soorten werken nog
@@ -397,10 +398,10 @@ window.QUIZ = {
       name: 'Sneeuwbal-reflex',
       desc: 'Spelletje: wie is het snelst?',
       how: 'Wacht op de sneeuwbal en tik zo snel mogelijk.',
-      seconds: 40,
+      seconds: 90,
       maxPoints: 1000,
       explain: [
-        'Jullie krijgen 5 pogingen. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
+        'Jullie krijgen 10 pogingen en 90 seconden. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
         'Te vroeg getikt? Dan krijg je 1 seconde straf.',
         'Tip: laat telkens iemand anders van de groep tikken.'
       ]
@@ -505,6 +506,23 @@ window.QUIZ = {
         'De kerstlichtjes op jullie gsm lichten op in een volgorde. Tik ze na!',
         'Elke keer komt er een lichtje bij. Fout? Dan begin je opnieuw.',
         'De langste reeks telt.'
+      ]
+    },
+
+    // ----- Spelletje -----
+    {
+      id: 'g-cadeaudoku',
+      kind: 'minigame',
+      game: 'gifts',
+      name: 'Cadeaudoku',
+      desc: 'Spelletje: verstop de cadeautjes',
+      how: 'Zet in elk kleurvak één cadeau. Ze mogen elkaar niet raken!',
+      seconds: 180,
+      maxPoints: 1000,
+      explain: [
+        'Zet in elk kleurvak precies één cadeautje, met één cadeau per rij en per kolom.',
+        'Cadeautjes mogen elkaar niet raken, ook niet schuin. Tik één keer voor een ✕ als hulpje, twee keer voor een 🎁.',
+        'Elke groep krijgt dezelfde puzzels, steeds een beetje groter. Wie lost er de meeste op in 3 minuten?'
       ]
     }
   ]

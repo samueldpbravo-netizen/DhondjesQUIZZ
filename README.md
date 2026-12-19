@@ -114,15 +114,16 @@ De host kiest zelf de volgorde: klik in het keuzescherm op de ronde die je nu wi
 
 Elke vragenronde eindigt met een grapvraag die geen punten geeft.
 
-De 5 spelletjes (code in `js/minigames.js`). De beste groep krijgt 1000 punten, de rest naar verhouding.
+De 6 spelletjes (code in `js/minigames.js`). De beste groep krijgt 1000 punten, de rest naar verhouding.
 
 | Spelletje | Hoe het werkt |
 | --- | --- |
 | Cadeaus vangen | 30 seconden cadeautjes aantikken; steenkool kost punten |
 | Kerst-memory | De 8 paren zoeken; wie alles vindt, krijgt ook punten voor snelheid |
 | Kerstwoorden | Door elkaar gehusselde kerstwoorden ontwarren |
-| Sneeuwbal-reflex | 5 keer zo snel mogelijk tikken als de sneeuwbal verschijnt |
+| Sneeuwbal-reflex | 10 keer zo snel mogelijk tikken als de sneeuwbal verschijnt (90 seconden) |
 | Kerstlichtjes | De volgorde onthouden waarin de lichtjes oplichten; de langste reeks telt |
+| Cadeaudoku | Zoals Meowdoku: in elk kleurvak precies één cadeau, één per rij en kolom, en ze raken elkaar niet. Alle groepen krijgen dezelfde puzzels, steeds groter (3 minuten) |
 
 ## Cadeau-moment
 
@@ -138,8 +139,12 @@ automatische cadeau-moment uit te zetten.
 - **Achtergrond:** een getekende kerstkamer met een versierde boom, knipperende lichtjes,
   sneeuw achter het raam en een haardvuur met kousen (`js/scene.js`).
 - **Sneeuw en confetti:** `js/fx.js`.
-- **Muziek:** een speeldoos met Jingle Bells en Deck the Halls (beide vrij van auteursrechten)
-  en arrensleebelletjes; tijdens de vragen een spannender deuntje (`js/sfx.js`).
+- **Muziek:** speelt op het grote scherm zodra je op "Open de quiz" klikt: een speeldoos met
+  Jingle Bells, Deck the Halls en We Wish You a Merry Christmas (vrij van auteursrechten) met
+  sleebelletjes, en een spannender deuntje tijdens vragen en spelletjes (`js/sfx.js`).
+  Met de knop "Muziek" bovenaan zet je ze aan of uit.
+- **Eigen muziek:** zet een mp3-bestand in de map `media` met de naam **`muziek.mp3`**;
+  dan speelt dat in een lus in plaats van de ingebouwde liedjes.
 - **Kleuren en lettertypes:** onderaan `css/style.css`, onder "Kerstthema".
 
 ### Extra's tijdens het spel

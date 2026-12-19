@@ -719,6 +719,7 @@
         if (gameKey !== key || !state || state.phase !== 'mg-play') return;
         mgStop = MiniGames[s.game](body, {
           endAt,
+          seed: s.startedAt,
           report: (score, label, done) => {
             const v = { score, label, done: !!done };
             Store.set(path('mg/' + pid), v);
