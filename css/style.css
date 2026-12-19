@@ -29,6 +29,9 @@ body {
   font-size: 20px;
   color: var(--cream);
   background: #1a070b;
+  /* rechte cijfers van gelijke hoogte, zodat ze mooi gecentreerd staan */
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
   line-height: 1.3;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -630,3 +633,10 @@ input, select, textarea { background: rgba(8, 26, 16, 0.8); border-color: var(--
 @keyframes snowFall { from { transform: translate(0, 0); } 50% { transform: translate(10px, 200px); } to { transform: translate(-6px, 420px); } }
 .sc-window { animation: flicker 4s infinite; }
 .sc-treeglow { animation: flicker 3.4s infinite; }
+
+/* Cijfers in vakjes: rechte cijfers, even breed, precies in het midden */
+.code .digit, .counter, .timer, .board-score, .score-tag, .points, .step .pts, .step .block, .ex-num, .tile {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.code .digit .plaque-text { line-height: 1; display: block; transform: translateY(0.04em); }
