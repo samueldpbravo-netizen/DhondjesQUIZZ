@@ -103,11 +103,34 @@
 
   Store.ready = Promise.resolve();
   Store.get = (p) => Promise.resolve(getAt(read(), p));
-  Store.set = (p, v) => write((t) => setAt(t, p, clean(v)));
-  Store.update = (p, obj) =>
-    write((t) => {
-      for (const k of Object.keys(obj)) setAt(t, p + '/' + k, clean(obj[k]));
-    });
+  // Als twee tabbladen op precies hetzelfde moment schrijven, kan de ene de andere
+  // overschrijven. Daarom kijken we kort daarna of alles bewaard is, en zo niet: opnieuw.
+  const verify = (pairs, tries) => {
+    setTimeout(() => {
+      const tree = read();
+      const expect = (v) => {
+        const t = {};
+        setAt(t, 'x', v);
+        return getAt(t, 'x');
+      };
+      const lost = pairs.filter(([pp, v]) => JSON.stringify(getAt(tree, pp)) !== JSON.stringify(expect(v)));
+      if (!lost.length || tries <= 0) return;
+      write((t) => lost.forEach(([pp, v]) => setAt(t, pp, v)));
+      verify(lost, tries - 1);
+    }, 40 + Math.random() * 160);
+  };
+  Store.set = (p, v) => {
+    const val = clean(v);
+    const r = write((t) => setAt(t, p, val));
+    verify([[p, val]], 3);
+    return r;
+  };
+  Store.update = (p, obj) => {
+    const pairs = Object.keys(obj).map((k) => [p + '/' + k, clean(obj[k])]);
+    const r = write((t) => pairs.forEach(([pp, v]) => setAt(t, pp, v)));
+    verify(pairs, 3);
+    return r;
+  };
   Store.remove = (p) => Store.set(p, null);
   Store.on = (p, cb) => {
     const l = { path: p, cb, last: undefined };

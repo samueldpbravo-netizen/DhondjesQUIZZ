@@ -11,6 +11,11 @@
 //   'teams'  Teamspel: iedereen kiest een team, de host duidt het winnende team aan.
 //   'globe'  Ver van iedereen: kies een plek op de wereldbol, zo ver mogelijk van de rest.
 //   'iq'     IQ-test: 5 minuten puzzels oplossen (puzzels in js/iq-puzzles.js).
+//   'minigame'  een spelletje op de gsm (code in js/minigames.js):
+//            game: 'catch' (cadeaus vangen), 'reflex' (sneeuwbal-reflex), 'memory',
+//                  'words' (kerstwoorden ontwarren), 'simon' (kerstlichtjes onthouden)
+//            seconds: speeltijd, how: korte uitleg. De beste groep krijgt maxPoints,
+//            de rest naar verhouding.
 //  Deze kerstquiz gebruikt alleen 'quiz'-rondes; de andere soorten werken nog
 //  als je ze er ooit weer bij wilt zetten.
 //
@@ -59,6 +64,27 @@
 window.QUIZ = {
   title: 'De Grote Kerstquiz',
   subtitle: 'Vrolijk kerstfeest!',
+
+  // ---- Cadeau-moment ----
+  // Na elke 2 gespeelde rondes verschijnt er een cadeautje op het grote scherm
+  // (zet op 0 om dat uit te zetten). De host kan ook altijd zelf op "Cadeau openen" klikken.
+  // Er wordt telkens één willekeurige verrassing gekozen; {naam} wordt een willekeurige groep.
+  //   type 'real'  een echt cadeautje uit de stapel
+  //   type 'bonus' bonuspunten voor die groep (points)
+  //   type 'all'   punten voor iedereen (points)
+  //   type 'task'  een opdracht, zonder punten
+  giftEvery: 2,
+  gifts: [
+    { type: 'real', text: 'Cadeau voor {naam}: kies een pakje uit de stapel en maak het open!' },
+    { type: 'real', text: 'Cadeau voor {naam}! Iedereen raadt eerst wat erin zit, daarna mag het open.' },
+    { type: 'bonus', points: 500, text: 'Bonuspunten voor {naam}: 500 punten erbij!' },
+    { type: 'bonus', points: 300, text: 'De Kerstman is in een goede bui: 300 punten voor {naam}.' },
+    { type: 'all', points: 200, text: 'Vrolijk kerstfeest! Iedereen krijgt 200 punten.' },
+    { type: 'task', text: 'Opdracht voor {naam}: zing het refrein van Jingle Bells. Iedereen klapt mee!' },
+    { type: 'task', text: 'Opdracht voor {naam}: jullie beste rendier-imitatie!' },
+    { type: 'task', text: 'Opdracht voor {naam}: kies wie de volgende chocomelk mag halen.' }
+  ],
+
   rounds: [
     // ===================== RONDE 1 =====================
     {
@@ -143,6 +169,23 @@ window.QUIZ = {
       ]
     },
 
+    // ----- Spelletje -----
+    {
+      id: 'g-cadeaus',
+      kind: 'minigame',
+      game: 'catch',
+      name: 'Cadeaus vangen',
+      desc: 'Spelletje: 30 seconden tikken',
+      how: 'Tik op de cadeautjes, niet op de steenkool!',
+      seconds: 30,
+      maxPoints: 1000,
+      explain: [
+        'Op jullie gsm verschijnen cadeautjes. Tik ze zo snel mogelijk aan!',
+        'Een ster is 2 waard. Tik je op steenkool? Dan verlies je er 2.',
+        'De groep die het meest vangt, krijgt 1000 punten. De rest naar verhouding.'
+      ]
+    },
+
     // ===================== RONDE 2 =====================
     {
       id: 'films',
@@ -220,6 +263,23 @@ window.QUIZ = {
           duration: 15,
           note: 'Hij speelt zich af op een kerstfeestje. De discussie blijft.'
         }
+      ]
+    },
+
+    // ----- Spelletje -----
+    {
+      id: 'g-memory',
+      kind: 'minigame',
+      game: 'memory',
+      name: 'Kerst-memory',
+      desc: 'Spelletje: zoek de paren',
+      how: 'Zoek de 8 paren, zo snel mogelijk.',
+      seconds: 60,
+      maxPoints: 1000,
+      explain: [
+        'Op jullie gsm liggen 16 kaartjes. Zoek de 8 paren.',
+        'Alles gevonden voor de tijd om is? Dan telt ook jullie snelheid.',
+        'Werk samen: wie onthoudt waar het rendier lag?'
       ]
     },
 
@@ -312,6 +372,40 @@ window.QUIZ = {
       ]
     },
 
+    // ----- Spelletje -----
+    {
+      id: 'g-woorden',
+      kind: 'minigame',
+      game: 'words',
+      name: 'Kerstwoorden',
+      desc: 'Spelletje: woorden ontwarren',
+      how: 'Welk kerstwoord zit verstopt in de letters?',
+      seconds: 60,
+      maxPoints: 1000,
+      explain: [
+        'Op jullie gsm staan door elkaar gehusselde letters. Welk kerstwoord is het?',
+        'Typ het woord. Te moeilijk? Sla het over.',
+        'De groep met de meeste woorden wint.'
+      ]
+    },
+
+    // ----- Spelletje -----
+    {
+      id: 'g-reflex',
+      kind: 'minigame',
+      game: 'reflex',
+      name: 'Sneeuwbal-reflex',
+      desc: 'Spelletje: wie is het snelst?',
+      how: 'Wacht op de sneeuwbal en tik zo snel mogelijk.',
+      seconds: 40,
+      maxPoints: 1000,
+      explain: [
+        'Jullie krijgen 5 pogingen. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
+        'Te vroeg getikt? Dan krijg je 1 seconde straf.',
+        'Tip: laat telkens iemand anders van de groep tikken.'
+      ]
+    },
+
     // ===================== RONDE 4 =====================
     {
       id: 'muziek',
@@ -394,6 +488,23 @@ window.QUIZ = {
           duration: 15,
           note: 'Wie bij het refrein stil blijft, doet de afwas.'
         }
+      ]
+    },
+
+    // ----- Spelletje -----
+    {
+      id: 'g-lichtjes',
+      kind: 'minigame',
+      game: 'simon',
+      name: 'Kerstlichtjes',
+      desc: 'Spelletje: onthoud de volgorde',
+      how: 'Onthoud welke lichtjes oplichten en tik ze na.',
+      seconds: 60,
+      maxPoints: 1000,
+      explain: [
+        'De kerstlichtjes op jullie gsm lichten op in een volgorde. Tik ze na!',
+        'Elke keer komt er een lichtje bij. Fout? Dan begin je opnieuw.',
+        'De langste reeks telt.'
       ]
     }
   ]

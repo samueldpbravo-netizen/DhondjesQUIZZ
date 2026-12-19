@@ -93,9 +93,15 @@ Voor meer spelers schakel je het Firebase-project over naar het Blaze-plan en ve
 2. Spelers gaan naar `https://<gebruikersnaam>.github.io/<repo>/`,
    de host naar `.../host.html`.
 
-## De vier rondes
+## Spelen in 4 groepen
 
-Alle vragen, tijden en uitlegteksten staan in `js/quiz-data.js`.
+De mensen zitten fysiek in 4 groepen; elke groep speelt samen op één gsm.
+Bij het meedoen geeft elke groep een groepsnaam in (er staan suggesties klaar,
+zoals De Rendieren of De Elfjes).
+
+## Rondes en spelletjes
+
+Alle vragen, spelletjes, tijden en uitlegteksten staan in `js/quiz-data.js`.
 Voor elke ronde komt eerst een uitlegpagina op het grote scherm.
 De host kiest zelf de volgorde: klik in het keuzescherm op de ronde die je nu wilt spelen.
 
@@ -106,7 +112,26 @@ De host kiest zelf de volgorde: klik in het keuzescherm op de ronde die je nu wi
 | Kerst rond de wereld | 9 vragen over hoe Kerstmis gevierd wordt in andere landen |
 | Kerstliedjes & rendieren | 9 vragen over kerstmuziek, rendieren en de Kerstman |
 
-Elke ronde eindigt met een grapvraag die geen punten geeft.
+Elke vragenronde eindigt met een grapvraag die geen punten geeft.
+
+De 5 spelletjes (code in `js/minigames.js`). De beste groep krijgt 1000 punten, de rest naar verhouding.
+
+| Spelletje | Hoe het werkt |
+| --- | --- |
+| Cadeaus vangen | 30 seconden cadeautjes aantikken; steenkool kost punten |
+| Kerst-memory | De 8 paren zoeken; wie alles vindt, krijgt ook punten voor snelheid |
+| Kerstwoorden | Door elkaar gehusselde kerstwoorden ontwarren |
+| Sneeuwbal-reflex | 5 keer zo snel mogelijk tikken als de sneeuwbal verschijnt |
+| Kerstlichtjes | De volgorde onthouden waarin de lichtjes oplichten; de langste reeks telt |
+
+## Cadeau-moment
+
+Na elke 2 gespeelde rondes verschijnt er een cadeautje op het grote scherm dat open mag.
+De host kan ook altijd zelf op "🎁 Cadeau openen" klikken in het keuzescherm.
+Er zit telkens een willekeurige verrassing in voor een willekeurige groep: een echt cadeau
+uit de stapel, bonuspunten, punten voor iedereen of een grappige opdracht.
+Pas de lijst aan onder `gifts` in `js/quiz-data.js`, en zet `giftEvery` op 0 om het
+automatische cadeau-moment uit te zetten.
 
 ### Het kerstthema
 

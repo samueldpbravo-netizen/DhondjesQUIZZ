@@ -24,7 +24,7 @@
 (async function () {
   const PIN_KEY = 'quiz-host-pin';
   const DYN_KEY = 'quiz-host-dyn';
-  const TIMED = ['whois-write', 'hide-place', 'hide-seek', 'iq-play', 'globe-pick'];
+  const TIMED = ['whois-write', 'hide-place', 'hide-seek', 'iq-play', 'globe-pick', 'mg-play'];
   const RES_KEY = 'quiz-host-resolved';
   const ASKED_KEY = 'quiz-host-asked';
   const REACTIONS = ['😂', '🎉', '😱', '👏', '🔥', '❤️'];
@@ -245,6 +245,7 @@
     else if (round.kind === 'teams') startTeams(round);
     else if (round.kind === 'hide') startHide(round);
     else if (round.kind === 'globe') startGlobe(round);
+    else if (round.kind === 'minigame') startMinigame(round);
     else if (round.kind === 'iq') startIq(round);
     else startQuestion(round, 0);
   }
@@ -476,7 +477,11 @@
     if (s.phase === 'reveal' && round && s.qIndex + 1 < s.qTotal) {
       startQuestion(round, s.qIndex + 1);
     } else {
-      Store.update(path(), { ['played/' + s.roundId]: true, state: { phase: 'select', qn: s.qn } });
+      // Na sommige rondes komt er een cadeau-moment (zie giftEvery in js/quiz-data.js).
+      const done = Object.keys(game.played || {}).filter((id) => id !== s.roundId).length + 1;
+      const every = QUIZ.giftEvery || 0;
+      const next = every && done % every === 0 && Object.keys(players()).length ? giftState(s.qn) : { phase: 'select', qn: s.qn };
+      Store.update(path(), { ['played/' + s.roundId]: true, state: next });
     }
   }
 
@@ -489,6 +494,10 @@
     else showBoard();
   };
   $('#nextBtn').onclick = nextStep;
+
+  $('#giftBtn').onclick = () => {
+    if (state().phase === 'select' && Object.keys(players()).length) Store.set(path('state'), giftState(state().qn || 0));
+  };
 
   $('#endBtn').onclick = () => {
     if (confirm('De quiz beëindigen en de eindstand tonen?')) {
@@ -633,6 +642,109 @@
     upd.state = baseState(round, 'gameresult', { qn, game: 'hide', map: round.map, title: 'Hier zat iedereen verstopt' });
     SFX.reveal();
     setTimeout(() => Store.update(path(), upd), 650);
+  }
+
+  // ================= KERSTSPELLETJES =================
+  function startMinigame(round) {
+    Store.update(path(), {
+      mg: null,
+      state: baseState(round, 'mg-play', {
+        game: round.game,
+        how: round.how || '',
+        startedAt: Store.now() + INTRO_MS,
+        duration: round.seconds || 45,
+        intro: round.name
+      })
+    });
+  }
+  function mgRows() {
+    const mg = game.mg || {};
+    return Object.keys(players())
+      .map((id) => ({
+        id,
+        name: nameOf(id),
+        score: (mg[id] && mg[id].score) || 0,
+        label: (mg[id] && mg[id].label) || 'nog niet gestart',
+        done: !!(mg[id] && mg[id].done)
+      }))
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  }
+  function mgBoard(rows, withPoints) {
+    return h(
+      'ol',
+      { class: 'board' },
+      rows.map((r, i) =>
+        h(
+          'li',
+          { class: 'board-row slide', style: `animation-delay:${i * 90}ms` },
+          h('span', { class: 'board-pos' }, i + 1),
+          h('span', { class: 'board-name' }, r.name, r.done && !withPoints ? h('small', {}, ' ✓ klaar') : null),
+          h('span', { class: 'mg-label' }, r.label),
+          withPoints ? h('span', { class: 'board-score' }, '+' + fmt((scores()[r.id] && scores()[r.id].last) || 0)) : null
+        )
+      )
+    );
+  }
+  function finishMinigame() {
+    const s = state();
+    if (s.phase !== 'mg-play' || busy) return;
+    busy = true;
+    const round = baseRound(s.roundId);
+    const qn = (s.qn || 0) + 1;
+    const rows = mgRows();
+    const best = Math.max(0, ...rows.map((r) => r.score));
+    const max = round.maxPoints || 1000;
+    // De beste groep krijgt alle punten, de rest naar verhouding.
+    const upd = awardAll(qn, (id) => {
+      const r = rows.find((x) => x.id === id);
+      const sc = r ? r.score : 0;
+      return {
+        pts: best ? (max * sc) / best : 0,
+        frac: best && sc >= best ? 1 : sc > 0 ? 0.5 : 0,
+        answered: sc > 0,
+        msg: sc > 0 ? 'Jullie resultaat: ' + r.label : 'Geen resultaat'
+      };
+    });
+    upd.state = baseState(round, 'gameresult', { qn, game: 'mg', title: round.name + ': de uitslag' });
+    SFX.reveal();
+    setTimeout(() => Store.update(path(), upd), 650);
+  }
+
+  // ================= CADEAU-MOMENT =================
+  // Kiest een willekeurige verrassing uit QUIZ.gifts en een willekeurige groep.
+  function giftState(qn) {
+    const list = QUIZ.gifts && QUIZ.gifts.length ? QUIZ.gifts : [{ type: 'real', text: '{naam} mag een cadeautje uit de stapel openen!' }];
+    const g = list[Math.floor(Math.random() * list.length)];
+    const ids = Object.keys(players());
+    const target = ids[Math.floor(Math.random() * ids.length)] || null;
+    return {
+      phase: 'gift',
+      qn: qn || 0,
+      roundId: 'gift-' + Date.now().toString(36),
+      roundName: 'Cadeau-moment',
+      gift: {
+        type: g.type || 'real',
+        points: g.points || 0,
+        target: g.type === 'all' ? null : target,
+        text: String(g.text || '').replace(/\{naam\}/g, target ? nameOf(target) : 'Iemand')
+      },
+      opened: false
+    };
+  }
+  function openGift() {
+    const s = state();
+    if (s.phase !== 'gift') return;
+    if (s.opened) return Store.set(path('state'), { phase: 'select', qn: s.qn || 0 });
+    const upd = { 'state/opened': true };
+    const g = s.gift || {};
+    if (g.points && (g.type === 'bonus' || g.type === 'all')) {
+      const ids = g.type === 'all' ? Object.keys(players()) : [g.target].filter((id) => id && players()[id]);
+      for (const id of ids) {
+        const sc = scores()[id] || {};
+        upd['scores/' + id + '/total'] = (sc.total || 0) + g.points;
+      }
+    }
+    Store.update(path(), upd);
   }
 
   // ================= VER VAN IEDEREEN (wereldbol) =================
@@ -882,12 +994,12 @@
       );
     }
 
-    $('#playerCount').textContent = ids.length ? `${ids.length} ${ids.length === 1 ? 'speler' : 'spelers'}` : '';
+    $('#playerCount').textContent = ids.length ? `${ids.length} ${ids.length === 1 ? 'groep' : 'groepen'}` : '';
     const nameEl = (id) =>
       plaque('button', { class: 'name' + (known.has(id) ? '' : ' pop'), onclick: () => openPlayerDialog(id) }, ps[id].name);
     const list = $('#playerList');
     if (!ids.length) {
-      list.replaceChildren(h('p', { class: 'waiting' }, 'Wachten op spelers…'));
+      list.replaceChildren(h('p', { class: 'waiting' }, 'Wachten op de groepen…'));
     } else if (c.teamMode) {
       const groups = teams.map((t) => ({ ...t, ids: ids.filter((id) => ps[id].teamId === t.id) }));
       const loose = ids.filter((id) => !teams.some((t) => t.id === ps[id].teamId));
@@ -1275,6 +1387,54 @@
       const all = rows.reduce((sum, r) => sum + r.total, 0);
       if (all > timer.answers) SFX.blip();
       timer.answers = all;
+    } else if (s.phase === 'mg-play') {
+      if (first) {
+        setGame({
+          name: s.roundName,
+          title: s.roundName,
+          sub: s.how,
+          btn: 'Toon de uitslag',
+          onBtn: () => (timeOver(s) || mgRows().every((r) => r.done) || confirm('De tijd is nog niet om. Toch stoppen?')) && finishMinigame(),
+          timer: true
+        });
+      }
+      const rows = mgRows();
+      fill(body, mgBoard(rows, false));
+      body.querySelectorAll('.board-row').forEach((el) => el.classList.remove('slide'));
+      const playing = rows.filter((r) => r.done).length;
+      $('#gFoot').textContent = `${playing} / ${rows.length} groepen klaar`;
+      if (rows.length && rows.every((r) => r.done)) $('#gBtn').classList.add('ready');
+    } else if (s.phase === 'gift') {
+      const g = s.gift || {};
+      if (first) {
+        setGame({ name: 'Cadeau-moment', title: 'Er ligt een cadeautje klaar!', sub: 'Wat zou erin zitten?', btn: 'Open het cadeau', onBtn: openGift });
+        fill(
+          body,
+          h(
+            'div',
+            { class: 'gift-stage' },
+            h('div', { class: 'gift' }, h('div', { class: 'gift-lid' }), h('div', { class: 'gift-box' }), h('div', { class: 'gift-bow' })),
+            h('div', { class: 'gift-reveal', hidden: true })
+          )
+        );
+        SFX.pop();
+      }
+      const stage = body.querySelector('.gift-stage');
+      if (s.opened && stage && !stage.classList.contains('opened')) {
+        stage.classList.add('opened');
+        $('#gTitle').textContent = 'Verrassing!';
+        $('#gSub').textContent = '';
+        $('#gBtn .plaque-text').textContent = 'Verder';
+        const rev = stage.querySelector('.gift-reveal');
+        rev.hidden = false;
+        fill(
+          rev,
+          plaque('div', { class: 'answer-big correct', orn: true }, g.text),
+          g.points && g.type !== 'task' ? h('p', { class: 'fastest' }, `+${fmt(g.points)} punten` + (g.type === 'all' ? ' voor iedereen' : '')) : null
+        );
+        SFX.fanfare();
+        setTimeout(() => FX.burstAt(stage.querySelector('.gift'), 160, 11), 350);
+      }
     } else if (s.phase === 'globe-pick') {
       if (first) {
         setGame({
@@ -1343,6 +1503,9 @@
           h('div', { class: 'columns' }, h('div', { class: 'map-wrap wide-map grow' }, buildImageMap(s.map, pins)), h('div', { class: 'panel' }, h('h2', {}, 'Gevonden'), h('ol', { class: 'board compact', id: 'seekBoard' })))
         );
         renderBoard($('#seekBoard'), rows, 10);
+      } else if (s.game === 'mg') {
+        fill(body, mgBoard(mgRows(), true));
+        setTimeout(() => FX.burstAt($('#gTitle'), 120, 10), 300);
       } else if (s.game === 'globe') {
         const picks = globePicks();
         const near = globeNearest();

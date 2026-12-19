@@ -640,3 +640,68 @@ input, select, textarea { background: rgba(8, 26, 16, 0.8); border-color: var(--
   font-feature-settings: "lnum" 1, "tnum" 1;
 }
 .code .digit .plaque-text { line-height: 1; display: block; transform: translateY(0.04em); }
+
+/* ================= Kerstspelletjes (gsm) ================= */
+.mg-info { text-align: center; font-size: 1.4rem; color: var(--gold-hi); margin: 4px 0 8px; }
+.mg-best { text-align: center; color: var(--cream-dim); margin: 10px 0 0; }
+.mg-label { color: var(--cream); font-size: 0.8em; margin-right: 14px; font-style: italic; }
+.mg-field {
+  position: relative; height: 58vh; border-radius: 10px; overflow: hidden; touch-action: none;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255, 255, 255, 0.12), transparent 60%), rgba(8, 26, 16, 0.75);
+  border: 2px solid var(--bronze);
+}
+.mg-item {
+  position: absolute; font-size: 2.8rem; line-height: 1; background: none; border: 0; padding: 6px; cursor: pointer;
+  animation: itemPop 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both; touch-action: none;
+}
+.mg-item.hit { animation: itemHit 0.25s forwards; }
+.mg-item.bad { animation: itemBad 0.25s forwards; }
+@keyframes itemPop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes itemHit { to { transform: scale(1.8); opacity: 0; } }
+@keyframes itemBad { to { transform: rotate(40deg) scale(0.4); opacity: 0; } }
+.mg-pad {
+  display: block; width: 100%; height: 50vh; border-radius: 14px; border: 3px solid var(--gold);
+  font: inherit; font-size: 2rem; font-weight: 700; color: #fff; cursor: pointer; touch-action: manipulation;
+  background: #3a2a1c;
+}
+.mg-pad.wait { background: #8a1022; }
+.mg-pad.go { background: #1f8a4c; font-size: 3rem; }
+.mg-pad.early { background: #b8641a; font-size: 1.5rem; }
+.mg-pad.done { background: #123d25; font-size: 1.6rem; }
+.mg-memory { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mg-card {
+  aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--gold); cursor: pointer; font-size: 2.1rem;
+  background: repeating-linear-gradient(45deg, #8a1022 0 10px, #b0182d 10px 20px);
+  transition: transform 0.25s;
+}
+.mg-card span { opacity: 0; transition: opacity 0.15s; }
+.mg-card.open { background: #f4f1ea; transform: rotateY(180deg) scaleX(-1); }
+.mg-card.open span, .mg-card.found span { opacity: 1; }
+.mg-card.found { background: #d9f2df; border-color: var(--good); }
+.mg-bulbs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 340px; margin: 10px auto; }
+.mg-bulb {
+  aspect-ratio: 1; border-radius: 50% 50% 46% 46%; border: 4px solid #c9a24a; cursor: pointer; touch-action: manipulation;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 40%), var(--c); opacity: 0.4;
+  transition: opacity 0.1s, transform 0.1s;
+}
+.mg-bulb.lit { opacity: 1; transform: scale(1.08); box-shadow: 0 0 40px 10px var(--c); }
+.name-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 6px; }
+.name-ideas .trait { cursor: pointer; font-size: 1rem; }
+
+/* ================= Cadeau-moment ================= */
+.btn-gift { position: fixed; left: 28px; bottom: 24px; z-index: 40; font-size: clamp(1.1rem, 1.8vw, 1.5rem); padding: 0.6em 1.6em; --velvet: linear-gradient(180deg, #b0182d, #8a1022 60%, #650a18); }
+.gift-stage { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+.gift { position: relative; width: 260px; height: 250px; animation: giftShake 1.4s ease-in-out infinite; }
+.gift-box { position: absolute; left: 10px; right: 10px; bottom: 0; height: 170px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 44%, #e8c15a 44% 56%, transparent 56%), linear-gradient(180deg, #c8102e, #8a1022); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }
+.gift-lid { position: absolute; left: 0; right: 0; top: 40px; height: 52px; border-radius: 6px; z-index: 2;
+  background: linear-gradient(90deg, transparent 44%, #e8c15a 44% 56%, transparent 56%), linear-gradient(180deg, #e0283f, #a5122a); transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.9s; }
+.gift-bow { position: absolute; left: 50%; top: 0; width: 110px; height: 50px; margin-left: -55px; z-index: 3; transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.9s;
+  background: radial-gradient(ellipse 28px 22px at 28px 26px, #f0cf6a 70%, transparent 72%), radial-gradient(ellipse 28px 22px at 82px 26px, #f0cf6a 70%, transparent 72%), radial-gradient(circle 12px at 55px 38px, #ffe08a 90%, transparent 95%); }
+@keyframes giftShake { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } 90% { transform: rotate(-3deg); } }
+.gift-stage.opened .gift { animation: none; }
+.gift-stage.opened .gift-lid { transform: translate(120px, -260px) rotate(50deg); opacity: 0; }
+.gift-stage.opened .gift-bow { transform: translate(-120px, -280px) rotate(-60deg); opacity: 0; }
+.gift-reveal { margin-top: 18px; text-align: center; animation: titleIn 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.gift-emoji { font-size: 7rem; margin: 20px 0 6px; animation: giftShake 1.4s ease-in-out infinite; display: inline-block; }
+.gift-emoji.open { animation: titleIn 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both; }

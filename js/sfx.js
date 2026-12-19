@@ -270,6 +270,10 @@
       tone(520 + Math.random() * 260, 0, 0.16, 0.16, 'triangle', 900 + Math.random() * 300);
       noise(0, 0.05, 0.08, 2400, 2);
     },
+    // Eén klokje (kerstlichtjes-spel)
+    note(freq) {
+      bell(freq, 0, 0.45, 0.16);
+    },
     // Houten klik (knoppen)
     click() {
       noise(0, 0.06, 0.25, 900, 3);

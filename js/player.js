@@ -8,9 +8,9 @@
   const ANS_KEY = 'quiz-player-answer';
   const HINT_KEY = 'quiz-player-hint';
   const PICK_KEY = 'quiz-player-pick';
-  const TIMED = ['whois-write', 'hide-place', 'hide-seek', 'iq-play', 'globe-pick'];
+  const TIMED = ['whois-write', 'hide-place', 'hide-seek', 'iq-play', 'globe-pick', 'mg-play'];
   const REACTIONS = ['😂', '🎉', '😱', '👏', '🔥', '❤️'];
-  const BUSY = ['question', 'whois-write', 'globe-pick', 'hide-place', 'hide-seek', 'iq-play', 'iq-group', 'teams-pick'];
+  const BUSY = ['mg-play', 'question', 'whois-write', 'globe-pick', 'hide-place', 'hide-seek', 'iq-play', 'iq-group', 'teams-pick'];
 
   let pid = sessionStorage.getItem(ID_KEY);
   if (!pid) {
@@ -39,6 +39,7 @@
   let subs = {};
   let seek = null; // toestand van het zoeken bij verstoppertje
   let myGlobe = null;
+  let mgStop = null; // stopt het lopende spelletje
   let rankBefore = null; // mijn plaats bij het vorige resultaat
   let rankNote = '';
   let lastReact = 0;
@@ -156,6 +157,13 @@
   };
 
   $('#backBtn').onclick = () => showCode();
+
+  // Snelle keuzes voor een groepsnaam
+  $('#nameIdeas').replaceChildren(
+    ...['De Rendieren', 'De Sneeuwmannen', 'De Elfjes', 'De Pinguïns', 'De Kerstballen', 'De Pakjes'].map((n) =>
+      h('button', { type: 'button', class: 'trait', onclick: () => ($('#nameInput').value = n) }, n)
+    )
+  );
 
   // ---------- Stap 2: naam ----------
   $('#nameForm').onsubmit = async (e) => {
@@ -347,6 +355,10 @@
       tag.style.background = team.color;
     }
 
+    if (mgStop && s.phase !== 'mg-play') {
+      mgStop();
+      mgStop = null;
+    }
     $('#reactBar').hidden = BUSY.includes(s.phase);
     if (s.phase === 'lobby') renderLobby();
     else if (s.phase === 'select') renderWait(s);
@@ -691,6 +703,51 @@
       if (!first) return;
       setGame(s.roundName, 'Zoek de anderen!', 'Tik op de kaart waar je iemand vermoedt.', true);
       startSeek(s, body);
+    } else if (s.phase === 'mg-play') {
+      if (!first) return;
+      setGame(s.roundName, '', '', true);
+      if (mgStop) mgStop();
+      mgStop = null;
+      const endAt = s.startedAt + s.duration * 1000;
+      if (Store.now() >= endAt) {
+        fill(body, h('p', { class: 'status' }, 'Tijd om!'));
+        return;
+      }
+      fill(body, h('p', { class: 'status' }, 'Maak je klaar…', h('strong', {}, s.how || '')));
+      const key = gameKey;
+      setTimeout(() => {
+        if (gameKey !== key || !state || state.phase !== 'mg-play') return;
+        mgStop = MiniGames[s.game](body, {
+          endAt,
+          report: (score, label, done) => {
+            const v = { score, label, done: !!done };
+            Store.set(path('mg/' + pid), v);
+            // Het eindresultaat nog eens versturen, voor het geval het onderweg verloren ging.
+            if (done) setTimeout(() => state && state.phase === 'mg-play' && Store.set(path('mg/' + pid), v), 300 + Math.random() * 900);
+          }
+        });
+      }, Math.max(0, s.startedAt - Store.now()));
+    } else if (s.phase === 'gift') {
+      const g = s.gift || {};
+      if (first) {
+        setGame('Cadeau-moment', '', '', false);
+        delete body.dataset.cheered;
+      }
+      const mine = g.target === pid || g.type === 'all';
+      fill(
+        body,
+        h('div', { class: 'center' }, h('div', { class: 'gift-emoji' + (s.opened ? ' open' : '') }, s.opened ? '🎉' : '🎁')),
+        s.opened
+          ? h('p', { class: 'status' }, g.text, g.points && g.type !== 'task' && mine ? h('strong', {}, `+${fmt(g.points)} punten voor jullie!`) : null)
+          : h('p', { class: 'waiting center' }, 'Er ligt een cadeautje klaar! Kijk naar het grote scherm…')
+      );
+      if (s.opened && !body.dataset.cheered) {
+        body.dataset.cheered = '1';
+        if (mine) {
+          SFX.good();
+          FX.rain(4);
+        }
+      }
     } else if (s.phase === 'globe-pick') {
       if (!first) return;
       setGame(s.roundName, 'Kies een plek op het land', 'Sleep om te draaien, tik om te kiezen. Zo ver mogelijk van alle anderen!', true);
