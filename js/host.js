@@ -724,8 +724,12 @@
   function giftState(qn) {
     const list = QUIZ.gifts && QUIZ.gifts.length ? QUIZ.gifts : [{ type: 'real', text: '{naam} mag een cadeautje uit de stapel openen!' }];
     const g = list[Math.floor(Math.random() * list.length)];
+    // Eerlijk om de beurt: kies willekeurig onder de groepen die het minst kregen.
     const ids = Object.keys(players());
-    const target = ids[Math.floor(Math.random() * ids.length)] || null;
+    const got = game.giftCount || {};
+    const least = Math.min(...ids.map((id) => got[id] || 0));
+    const turn = ids.filter((id) => (got[id] || 0) === least);
+    const target = turn[Math.floor(Math.random() * turn.length)] || null;
     return {
       phase: 'gift',
       qn: qn || 0,
@@ -746,6 +750,7 @@
     if (s.opened) return Store.set(path('state'), { phase: 'select', qn: s.qn || 0 });
     const upd = { 'state/opened': true };
     const g = s.gift || {};
+    if (g.target && players()[g.target]) upd['giftCount/' + g.target] = ((game.giftCount || {})[g.target] || 0) + 1;
     if (g.points && (g.type === 'bonus' || g.type === 'all')) {
       const ids = g.type === 'all' ? Object.keys(players()) : [g.target].filter((id) => id && players()[id]);
       for (const id of ids) {
@@ -1436,7 +1441,7 @@
     } else if (s.phase === 'gift') {
       const g = s.gift || {};
       if (first) {
-        setGame({ name: 'Cadeau-moment', title: 'Er ligt een cadeautje klaar!', sub: 'Wat zou erin zitten?', btn: 'Open het cadeau', onBtn: openGift });
+        setGame({ name: 'Cadeau-moment', title: 'Tijd voor een cadeautje uit de boom!', sub: 'Welke groep is aan de beurt?', btn: 'Toon wie mag', onBtn: openGift });
         fill(
           body,
           h(
@@ -1451,7 +1456,7 @@
       const stage = body.querySelector('.gift-stage');
       if (s.opened && stage && !stage.classList.contains('opened')) {
         stage.classList.add('opened');
-        $('#gTitle').textContent = 'Verrassing!';
+        $('#gTitle').textContent = g.target && players()[g.target] ? 'Aan de beurt: ' + nameOf(g.target) + '!' : 'Verrassing!';
         $('#gSub').textContent = '';
         $('#gBtn .plaque-text').textContent = 'Verder';
         const rev = stage.querySelector('.gift-reveal');

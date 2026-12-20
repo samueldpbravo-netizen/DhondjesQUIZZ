@@ -67,23 +67,23 @@ window.QUIZ = {
   subtitle: 'Vrolijk kerstfeest!',
 
   // ---- Cadeau-moment ----
-  // Na elke 2 gespeelde rondes verschijnt er een cadeautje op het grote scherm
-  // (zet op 0 om dat uit te zetten). De host kan ook altijd zelf op "Cadeau openen" klikken.
-  // Er wordt telkens één willekeurige verrassing gekozen; {naam} wordt een willekeurige groep.
-  //   type 'real'  een echt cadeautje uit de stapel
-  //   type 'bonus' bonuspunten voor die groep (points)
-  //   type 'all'   punten voor iedereen (points)
-  //   type 'task'  een opdracht, zonder punten
-  giftEvery: 2,
+  // Na elke ronde (giftEvery: 1) mag een groep een echt cadeautje uit de kerstboom halen.
+  // De groepen komen eerlijk om de beurt: wie nog het minst kreeg, is eerst aan de beurt.
+  // De host kan ook altijd zelf op "Cadeau openen" klikken. Zet giftEvery op 0 om het uit te zetten.
+  // Er wordt telkens één willekeurige tekst gekozen; {naam} wordt de groep die aan de beurt is.
+  //   type 'real'  een echt cadeautje (zo staan ze nu allemaal)
+  //   type 'bonus' bonuspunten voor die groep (points), 'all' punten voor iedereen,
+  //   type 'task'  een opdracht zonder punten
+  giftEvery: 1,
   gifts: [
-    { type: 'real', text: 'Cadeau voor {naam}: kies een pakje uit de stapel en maak het open!' },
-    { type: 'real', text: 'Cadeau voor {naam}! Iedereen raadt eerst wat erin zit, daarna mag het open.' },
-    { type: 'bonus', points: 500, text: 'Bonuspunten voor {naam}: 500 punten erbij!' },
-    { type: 'bonus', points: 300, text: 'De Kerstman is in een goede bui: 300 punten voor {naam}.' },
-    { type: 'all', points: 200, text: 'Vrolijk kerstfeest! Iedereen krijgt 200 punten.' },
-    { type: 'task', text: 'Opdracht voor {naam}: zing het refrein van Jingle Bells. Iedereen klapt mee!' },
-    { type: 'task', text: 'Opdracht voor {naam}: jullie beste rendier-imitatie!' },
-    { type: 'task', text: 'Opdracht voor {naam}: kies wie de volgende chocomelk mag halen.' }
+    { type: 'real', text: 'Cadeau voor {naam}: haal een pakje uit de kerstboom!' },
+    { type: 'real', text: 'Cadeau voor {naam}: kies samen een pakje uit de boom en maak het open!' },
+    { type: 'real', text: 'Cadeau voor {naam}: haal een pakje uit de boom. Iedereen raadt eerst wat erin zit!' },
+    { type: 'real', text: 'Cadeau voor {naam}: neem het kleinste pakje uit de boom!' },
+    { type: 'real', text: 'Cadeau voor {naam}: neem het pakje dat het hoogst in de boom hangt!' },
+    { type: 'real', text: 'Cadeau voor {naam}: de jongste van jullie groep haalt een pakje uit de boom!' },
+    { type: 'real', text: 'Cadeau voor {naam}: de oudste van jullie groep haalt een pakje uit de boom!' },
+    { type: 'real', text: 'Cadeau voor {naam}: haal een pakje uit de boom met je ogen dicht!' }
   ],
 
   rounds: [

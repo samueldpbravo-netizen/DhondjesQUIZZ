@@ -127,12 +127,11 @@ De 6 spelletjes (code in `js/minigames.js`; de speeltijd per spel staat bij `sec
 
 ## Cadeau-moment
 
-Na elke 2 gespeelde rondes verschijnt er een cadeautje op het grote scherm dat open mag.
-De host kan ook altijd zelf op "🎁 Cadeau openen" klikken in het keuzescherm.
-Er zit telkens een willekeurige verrassing in voor een willekeurige groep: een echt cadeau
-uit de stapel, bonuspunten, punten voor iedereen of een grappige opdracht.
-Pas de lijst aan onder `gifts` in `js/quiz-data.js`, en zet `giftEvery` op 0 om het
-automatische cadeau-moment uit te zetten.
+Na elke ronde verschijnt er een cadeau-moment op het grote scherm: een groep mag een
+echt pakje uit de kerstboom halen. De groepen komen eerlijk om de beurt (wie nog het minst
+kreeg, is eerst). De host kan ook altijd zelf op "🎁 Cadeau openen" klikken in het keuzescherm.
+De teksten (bv. "neem het kleinste pakje") staan onder `gifts` in `js/quiz-data.js`;
+zet `giftEvery` op 0 om het automatische cadeau-moment uit te zetten.
 
 ### Het kerstthema
 

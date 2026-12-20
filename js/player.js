@@ -767,8 +767,8 @@
         body,
         h('div', { class: 'center' }, h('div', { class: 'gift-emoji' + (s.opened ? ' open' : '') }, s.opened ? '🎉' : '🎁')),
         s.opened
-          ? h('p', { class: 'status' }, g.text, g.points && g.type !== 'task' && mine ? h('strong', {}, `+${fmt(g.points)} punten voor jullie!`) : null)
-          : h('p', { class: 'waiting center' }, 'Er ligt een cadeautje klaar! Kijk naar het grote scherm…')
+          ? h('p', { class: 'status' }, g.text, g.points && g.type !== 'task' && mine ? h('strong', {}, `+${fmt(g.points)} punten voor jullie!`) : g.type === 'real' && mine ? h('strong', {}, 'Jullie zijn aan de beurt! 🎄') : null)
+          : h('p', { class: 'waiting center' }, 'Tijd voor een cadeautje uit de boom! Kijk naar het grote scherm…')
       );
       if (s.opened && !body.dataset.cheered) {
         body.dataset.cheered = '1';
