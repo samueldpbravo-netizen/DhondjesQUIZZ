@@ -139,6 +139,8 @@
     return;
   }
   sessionStorage.setItem(PIN_KEY, pin);
+  // Laat de gsm's weten welke versie het grote scherm draait (zie APP_VERSION).
+  Store.set(path('version'), APP_VERSION);
 
   Store.on(path(), (g) => {
     game = g || {};

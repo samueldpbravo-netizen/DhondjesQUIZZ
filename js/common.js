@@ -17,6 +17,16 @@ const MAPS = {
 
 const $ = (sel) => document.querySelector(sel);
 
+// De versie van de quiz: het getal achter ?v= waarmee de pagina dit bestand laadt.
+// Het grote scherm zet zijn versie in het spel; een gsm met een oudere versie ververst zichzelf.
+const APP_VERSION = (() => {
+  try {
+    return new URL(document.currentScript.src).searchParams.get('v') || '0';
+  } catch (e) {
+    return '0';
+  }
+})();
+
 // Maakt een element: h('div', {class: 'x', onclick: fn}, 'tekst', kind, ...)
 function h(tag, attrs, ...children) {
   const e = document.createElement(tag);

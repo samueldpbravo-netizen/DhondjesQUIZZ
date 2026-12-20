@@ -203,6 +203,9 @@
         me = v;
         render();
       }),
+      Store.on(path('version'), (v) => {
+        if (v && Number(v) > Number(APP_VERSION)) updateApp(v);
+      }),
       Store.on(path('state'), (v) => {
         state = v;
         render();
@@ -583,8 +586,14 @@
     if (!s || s.phase !== 'mg-play' || gameKey !== key || mgMounted === key) return;
     const endAt = s.startedAt + s.duration * 1000;
     if (Store.now() < s.startedAt || Store.now() >= endAt) return;
+    const game = window.MiniGames && MiniGames[s.game];
+    if (!game) {
+      // Deze gsm kent dit spel niet: hij draait nog een oude versie. Dan ververst hij zichzelf.
+      fill($('#gBody'), h('p', { class: 'status' }, 'Even bijwerken…', h('strong', {}, 'Deze gsm haalt de nieuwste versie van de quiz op.')));
+      return updateApp('spel-' + s.game);
+    }
     mgMounted = key;
-    mgStop = MiniGames[s.game]($('#gBody'), {
+    mgStop = game($('#gBody'), {
       endAt,
       seed: s.startedAt,
       report: (score, label, done) => {
@@ -594,6 +603,15 @@
         if (done) setTimeout(() => state && state.phase === 'mg-play' && state.startedAt === s.startedAt && Store.set(path('mg/' + pid), v), 300 + Math.random() * 900);
       }
     });
+  }
+
+  // Nieuwe versie van de quiz? Dan de pagina opnieuw laden, zonder het spel te verlaten
+  // (de code en de speler blijven bewaard). Hoogstens één keer per versie, tegen eindeloos herladen.
+  function updateApp(v) {
+    const k = 'quiz-updated-' + v;
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, '1');
+    location.replace(location.pathname + '?r=' + encodeURIComponent(v) + '-' + Date.now());
   }
 
   // Bewaker: elke seconde controleren of het scherm nog bij de stand van het spel past.
