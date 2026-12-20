@@ -15,6 +15,8 @@ staat op GitHub in de branch `familieweekend-2026`.
 3. De namen verschijnen op het grote scherm. Klik op een naam om ze te wijzigen of te verwijderen.
 4. Klik op **Start**, kies een ronde en speel.
 
+Het grote scherm gaat schermvullend bij **Open de quiz**; met de knop **⛶ Volledig scherm** bovenaan of de toets **F** schakel je het aan of uit.
+
 Per vraag: **Toon antwoord** → **Stand** → **Volgende vraag**.
 Spatie, Enter of pijltje rechts doet hetzelfde als de knop rechtsonder.
 

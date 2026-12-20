@@ -80,7 +80,27 @@
     const p = state().phase;
     SFX.music(['question', 'hide-seek', 'iq-play', 'mg-play'].includes(p) ? 'tense' : 'lounge');
   }
+  // ---------- Volledig scherm ----------
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function toggleFull(on) {
+    const el = document.documentElement;
+    const want = on == null ? !isFull() : on;
+    try {
+      if (want && !isFull()) (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch(() => {});
+      else if (!want && isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
+    } catch (e) {}
+  }
+  const paintFull = () => ($('#fullBtn').textContent = isFull() ? '⛶ Venster' : '⛶ Volledig scherm');
+  $('#fullBtn').onclick = () => toggleFull();
+  document.addEventListener('fullscreenchange', paintFull);
+  document.addEventListener('webkitfullscreenchange', paintFull);
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'f' || e.key === 'F') && !e.target.matches('input, textarea, select') && !e.ctrlKey && !e.metaKey) toggleFull();
+  });
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('#fullBtn').hidden = true;
+
   $('#openBtn').onclick = () => {
+    toggleFull(true);
     SFX.unlock();
     SFX.fireOn();
     SFX.question();
