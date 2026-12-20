@@ -14,7 +14,7 @@
 //   'minigame'  een spelletje op de gsm (code in js/minigames.js):
 //            game: 'catch' (cadeaus vangen), 'reflex' (sneeuwbal-reflex), 'memory',
 //                  'words' (kerstwoorden ontwarren), 'simon' (kerstlichtjes onthouden),
-//                  'gifts' (cadeaudoku, zoals Meowdoku)
+//                  'gifts' (cadeaudoku, zoals Meowdoku), 'baubles' (kerstballen tikken)
 //            seconds: speeltijd, how: korte uitleg, video: optionele uitlegvideo. De beste groep krijgt maxPoints,
 //            de rest naar verhouding.
 //  Deze kerstquiz gebruikt alleen 'quiz'-rondes; de andere soorten werken nog
@@ -401,9 +401,26 @@ window.QUIZ = {
       seconds: 180,
       maxPoints: 1000,
       explain: [
-        'Jullie krijgen 10 pogingen en 3 minuten. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
-        'Te vroeg getikt? Dan krijg je 1 seconde straf.',
+        'Jullie hebben 3 minuten en zoveel pogingen als je wilt. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
+        'Te vroeg getikt? Dan krijg je 1 seconde straf. Jullie 10 beste pogingen tellen.',
         'Tip: laat telkens iemand anders van de groep tikken.'
+      ]
+    },
+
+    // ----- Spelletje -----
+    {
+      id: 'g-kerstballen',
+      kind: 'minigame',
+      game: 'baubles',
+      name: 'Kerstballen tikken',
+      desc: 'Spelletje: tik de kerstballen',
+      how: 'Tik zo snel mogelijk alle kerstballen aan. Na 5 rondes: de volgende speler!',
+      seconds: 300,
+      maxPoints: 1000,
+      explain: [
+        'In een vak van 5 op 5 verschijnen kerstballen. Tik ze zo snel mogelijk allemaal aan!',
+        'Je speelt 5 rondes: eerst 3 ballen, dan steeds meer. Daarna zie je je gemiddelde snelheid.',
+        'Geef de gsm door aan de volgende speler van je groep. De snelste speler telt voor de groep!'
       ]
     },
 

@@ -61,18 +61,21 @@
     };
   };
 
-  // 2. Sneeuwbal-reflex: wacht tot de sneeuwbal verschijnt en tik zo snel mogelijk (5 pogingen).
+  // 2. Sneeuwbal-reflex: wacht tot de sneeuwbal verschijnt en tik zo snel mogelijk.
+  //    Zoveel pogingen als je wilt tot de tijd om is; de 10 beste tellen.
   G.reflex = (box, api) => {
-    const TRIES = 10;
+    const BEST = 10;
     const times = [];
     let phase = 'idle';
     let t0 = 0;
     let timer = null;
     let alive = true;
     const pad = h('button', { type: 'button', class: 'mg-pad' }, 'Tik om te starten');
-    const info = h('p', { class: 'mg-info' }, `Poging 1 van ${TRIES}`);
-    fill(box, h('p', { class: 'hint' }, 'Wacht tot de sneeuwbal verschijnt en tik dan zo snel mogelijk! Te vroeg = 1 seconde straf.'), info, pad);
-    const avg = () => Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    const info = h('p', { class: 'mg-info' }, 'Poging 1');
+    const best = h('p', { class: 'mg-best' }, `De ${BEST} beste pogingen tellen. Blijf spelen tot de tijd om is!`);
+    fill(box, h('p', { class: 'hint' }, 'Wacht tot de sneeuwbal verschijnt en tik dan zo snel mogelijk! Te vroeg = 1 seconde straf.'), info, pad, best);
+    const top = () => times.slice().sort((x, y) => x - y).slice(0, BEST);
+    const avg = () => Math.round(top().reduce((a, b) => a + b, 0) / top().length);
     const send = (done) => (times.length ? api.report(Math.round(1e6 / avg()), `${avg()} ms gemiddeld`, done) : api.report(0, 'geen poging', done));
     function arm() {
       phase = 'wait';
@@ -104,27 +107,143 @@
         pad.textContent = `${ms} ms! Tik voor de volgende`;
       }
       phase = 'between';
-      const done = times.length >= TRIES;
-      info.textContent = done ? `Klaar! Gemiddeld ${avg()} ms` : `Poging ${times.length + 1} van ${TRIES}`;
-      send(done);
-      if (done) {
-        alive = false;
-        pad.className = 'mg-pad done';
-        pad.textContent = `Gemiddeld ${avg()} ms`;
-      }
+      info.textContent = `Poging ${times.length + 1}`;
+      best.textContent = `Gemiddelde van je ${Math.min(BEST, times.length)} beste: ${avg()} ms`;
+      send(false);
     };
     const stopWatch = watch(api, () => {
       if (!alive) return;
       alive = false;
       clearTimeout(timer);
       pad.className = 'mg-pad done';
-      pad.textContent = 'Tijd om!';
+      pad.textContent = times.length ? `Tijd om! Gemiddeld ${avg()} ms` : 'Tijd om!';
       send(true);
     });
     api.report(0, 'nog bezig');
     return () => {
       alive = false;
       clearTimeout(timer);
+      stopWatch();
+    };
+  };
+
+  // 2b. Kerstballen tikken: in een 5x5-vak verschijnen kerstballen; tik ze zo snel mogelijk aan.
+  //     5 rondes (3, 4, 5, 6 en 7 ballen). Daarna je gemiddelde snelheid, en dan is de
+  //     volgende speler van de groep aan de beurt. De beste speler telt voor de groep.
+  G.baubles = (box, api) => {
+    const ROUNDS = [3, 4, 5, 6, 7];
+    const BALLS = ['#e8283c', '#2bb35e', '#f2c24a', '#3a86ff', '#b15ad8'];
+    const runs = []; // gemiddelde ms per bal van elke speler
+    let alive = true;
+    let round = 0;
+    let left = 0;
+    let t0 = 0;
+    let runTime = 0;
+    let runBalls = 0;
+    let busy = false;
+    const info = h('p', { class: 'mg-info' });
+    const field = h('div', { class: 'mg-bauble-grid' });
+    const result = h('div', { class: 'mg-runs' });
+    fill(box, h('p', { class: 'hint' }, 'Tik zo snel mogelijk op alle kerstballen. Mis je? Dan kost dat een kwart seconde.'), info, field, result);
+    const bestAvg = () => Math.min(...runs);
+    const label = () => (runs.length ? `${bestAvg()} ms per bal (beste speler)` : 'nog bezig');
+    function cells(fn) {
+      field.replaceChildren(...Array.from({ length: 25 }, (_, i) => fn(i)));
+    }
+    function paintRuns() {
+      fill(
+        result,
+        runs.length ? h('p', { class: 'mg-best' }, runs.map((r, i) => `Speler ${i + 1}: ${r} ms`).join(' · ')) : null
+      );
+    }
+    function startScreen() {
+      busy = false;
+      const who = runs.length ? `Speler ${runs.length + 1}, jij bent!` : 'Speler 1, klaar?';
+      info.textContent = who;
+      cells((i) =>
+        i === 12
+          ? h('button', { type: 'button', class: 'mg-bauble-start', onclick: () => alive && startRun() }, 'Start')
+          : h('div', { class: 'mg-bauble-cell' })
+      );
+      paintRuns();
+    }
+    function startRun() {
+      round = 0;
+      runTime = 0;
+      runBalls = 0;
+      nextRound();
+    }
+    function nextRound() {
+      if (!alive) return;
+      const n = ROUNDS[round];
+      const spots = shuffled([...Array(25).keys()]).slice(0, n);
+      left = n;
+      info.textContent = `Ronde ${round + 1} van ${ROUNDS.length}: ${n} ballen`;
+      cells((i) => {
+        const c = h('div', { class: 'mg-bauble-cell' });
+        if (spots.includes(i)) {
+          const ball = h('button', { type: 'button', class: 'mg-bauble', style: `--c:${BALLS[(i + round) % BALLS.length]}`, 'aria-label': 'kerstbal' });
+          ball.onpointerdown = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!alive || ball.done) return;
+            ball.done = true;
+            ball.classList.add('popped');
+            SFX.pop();
+            if (--left === 0) endRound();
+          };
+          c.append(ball);
+        } else {
+          c.onpointerdown = (e) => {
+            e.preventDefault();
+            if (!alive || busy) return;
+            t0 -= 250; // straf voor misklikken
+            SFX.bad();
+            c.classList.add('miss');
+            setTimeout(() => c.classList.remove('miss'), 250);
+          };
+        }
+        return c;
+      });
+      busy = false;
+      t0 = performance.now();
+    }
+    function endRound() {
+      busy = true;
+      const ms = Math.round(performance.now() - t0);
+      runTime += ms;
+      runBalls += ROUNDS[round];
+      info.textContent = `${(ms / 1000).toFixed(2)} s voor ${ROUNDS[round]} ballen!`;
+      round++;
+      if (round < ROUNDS.length) return setTimeout(nextRound, 800);
+      // klaar: gemiddelde snelheid per bal
+      const avg = Math.round(runTime / runBalls);
+      runs.push(avg);
+      SFX.good();
+      FX.burstAt(field, 60, 7);
+      api.report(Math.round(1e6 / bestAvg()), label());
+      info.textContent = `Gemiddeld ${avg} ms per bal!`;
+      setTimeout(() => {
+        if (!alive) return;
+        cells((i) =>
+          i === 12
+            ? h('button', { type: 'button', class: 'mg-bauble-start', onclick: () => alive && startScreen() }, 'Volgende speler')
+            : h('div', { class: 'mg-bauble-cell' })
+        );
+        paintRuns();
+      }, 900);
+    }
+    const stopWatch = watch(api, () => {
+      if (!alive) return;
+      alive = false;
+      info.textContent = runs.length ? `Tijd om! Beste: ${bestAvg()} ms per bal` : 'Tijd om!';
+      field.classList.add('over');
+      api.report(runs.length ? Math.round(1e6 / bestAvg()) : 0, label(), true);
+    });
+    api.report(0, label());
+    startScreen();
+    return () => {
+      alive = false;
       stopWatch();
     };
   };

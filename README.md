@@ -114,14 +114,15 @@ De host kiest zelf de volgorde: klik in het keuzescherm op de ronde die je nu wi
 
 Elke vragenronde eindigt met een grapvraag die geen punten geeft.
 
-De 6 spelletjes (code in `js/minigames.js`; de speeltijd per spel staat bij `seconds` in `js/quiz-data.js`). De beste groep krijgt 1000 punten, de rest naar verhouding.
+De 7 spelletjes (code in `js/minigames.js`; de speeltijd per spel staat bij `seconds` in `js/quiz-data.js`). De beste groep krijgt 1000 punten, de rest naar verhouding.
 
 | Spelletje | Hoe het werkt |
 | --- | --- |
 | Cadeaus vangen | Anderhalve minuut cadeautjes aantikken; steenkool kost punten |
 | Kerst-memory | De 8 paren zoeken; wie alles vindt, krijgt ook punten voor snelheid |
 | Kerstwoorden | Door elkaar gehusselde kerstwoorden ontwarren |
-| Sneeuwbal-reflex | 10 keer zo snel mogelijk tikken als de sneeuwbal verschijnt (3 minuten) |
+| Sneeuwbal-reflex | Zo snel mogelijk tikken als de sneeuwbal verschijnt; zoveel pogingen als je wilt, de 10 beste tellen (3 minuten) |
+| Kerstballen tikken | 5 rondes in een 5x5-vak (3 tot 7 ballen) zo snel mogelijk aantikken; daarna de volgende speler van de groep. De snelste speler telt (5 minuten) |
 | Kerstlichtjes | De volgorde onthouden waarin de lichtjes oplichten; de langste reeks telt |
 | Cadeaudoku | Zoals Meowdoku: in elk kleurvak precies één cadeau, één per rij en kolom, en ze raken elkaar niet. Tik voor ✕ of 🎁, sleep voor snelle kruisjes. Alle groepen krijgen dezelfde puzzels, steeds groter (10 minuten). Op de uitlegpagina speelt een uitlegvideo (`media/cadeaudoku-uitleg.mp4`) |
 
