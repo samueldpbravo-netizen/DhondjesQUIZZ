@@ -246,7 +246,7 @@
     if (!round.explain || !round.explain.length) return startRound(round);
     // Het rondenummer volgt de volgorde die de host kiest.
     const num = Object.keys(game.played || {}).filter((id) => id !== round.id).length + 1;
-    Store.set(path('state'), baseState(round, 'explain', { num, steps: round.explain }));
+    Store.set(path('state'), baseState(round, 'explain', { num, steps: round.explain, video: round.video || null }));
   }
 
   function startRound(round) {
@@ -915,6 +915,7 @@
       busy = false;
       if (s.phase !== 'reveal' && s.phase !== 'gameresult') stage = 'answer';
       if (s.phase !== 'question' && s.phase !== 'reveal') Object.assign(timer, { started: false, timeup: false, lastSec: null, answers: 0 });
+      if (s.phase !== 'explain') stopVideos();
       setMusic();
     }
     $('#pinSmall').textContent = s.phase === 'lobby' ? '' : 'Code: ' + pin;
@@ -939,10 +940,29 @@
         h('div', { class: 'ex-step', style: `animation-delay:${900 + i * 900}ms` }, plaque('div', { class: 'ex-num' }, i + 1), h('p', {}, text))
       )
     );
+    if (s.video) {
+      // Uitlegvideo: speelt meteen af; de muziek pauzeert zolang ze loopt.
+      // Lukt het laden niet, dan blijven de gewone uitlegstappen staan.
+      const steps = [...$('#exSteps').children];
+      const v = h('video', { class: 'ex-video', src: s.video, controls: true, autoplay: true, playsInline: true, preload: 'auto' });
+      v.onerror = () => $('#exSteps').replaceChildren(...steps);
+      v.onplay = () => SFX.music(null);
+      v.onended = () => setMusic();
+      $('#exSteps').replaceChildren(v);
+      return;
+    }
     SFX.question();
     (s.steps || []).forEach((_, i) => setTimeout(() => state().phase === 'explain' && SFX.pop(), 900 + i * 900));
   }
+  // Een uitlegvideo stopt zodra de host verder gaat.
+  function stopVideos() {
+    document.querySelectorAll('.ex-video').forEach((v) => {
+      v.pause();
+      v.remove();
+    });
+  }
   $('#exBtn').onclick = () => {
+    stopVideos();
     const s = state();
     if (s.phase === 'explain') startRound(baseRound(s.roundId));
   };

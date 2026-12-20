@@ -15,7 +15,7 @@
 //            game: 'catch' (cadeaus vangen), 'reflex' (sneeuwbal-reflex), 'memory',
 //                  'words' (kerstwoorden ontwarren), 'simon' (kerstlichtjes onthouden),
 //                  'gifts' (cadeaudoku, zoals Meowdoku)
-//            seconds: speeltijd, how: korte uitleg. De beste groep krijgt maxPoints,
+//            seconds: speeltijd, how: korte uitleg, video: optionele uitlegvideo. De beste groep krijgt maxPoints,
 //            de rest naar verhouding.
 //  Deze kerstquiz gebruikt alleen 'quiz'-rondes; de andere soorten werken nog
 //  als je ze er ooit weer bij wilt zetten.
@@ -176,9 +176,9 @@ window.QUIZ = {
       kind: 'minigame',
       game: 'catch',
       name: 'Cadeaus vangen',
-      desc: 'Spelletje: 30 seconden tikken',
+      desc: 'Spelletje: anderhalve minuut tikken',
       how: 'Tik op de cadeautjes, niet op de steenkool!',
-      seconds: 30,
+      seconds: 90,
       maxPoints: 1000,
       explain: [
         'Op jullie gsm verschijnen cadeautjes. Tik ze zo snel mogelijk aan!',
@@ -275,7 +275,7 @@ window.QUIZ = {
       name: 'Kerst-memory',
       desc: 'Spelletje: zoek de paren',
       how: 'Zoek de 8 paren, zo snel mogelijk.',
-      seconds: 60,
+      seconds: 150,
       maxPoints: 1000,
       explain: [
         'Op jullie gsm liggen 16 kaartjes. Zoek de 8 paren.',
@@ -381,7 +381,7 @@ window.QUIZ = {
       name: 'Kerstwoorden',
       desc: 'Spelletje: woorden ontwarren',
       how: 'Welk kerstwoord zit verstopt in de letters?',
-      seconds: 60,
+      seconds: 240,
       maxPoints: 1000,
       explain: [
         'Op jullie gsm staan door elkaar gehusselde letters. Welk kerstwoord is het?',
@@ -398,10 +398,10 @@ window.QUIZ = {
       name: 'Sneeuwbal-reflex',
       desc: 'Spelletje: wie is het snelst?',
       how: 'Wacht op de sneeuwbal en tik zo snel mogelijk.',
-      seconds: 90,
+      seconds: 180,
       maxPoints: 1000,
       explain: [
-        'Jullie krijgen 10 pogingen en 90 seconden. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
+        'Jullie krijgen 10 pogingen en 3 minuten. Wacht tot de sneeuwbal verschijnt en tik dan meteen!',
         'Te vroeg getikt? Dan krijg je 1 seconde straf.',
         'Tip: laat telkens iemand anders van de groep tikken.'
       ]
@@ -500,7 +500,7 @@ window.QUIZ = {
       name: 'Kerstlichtjes',
       desc: 'Spelletje: onthoud de volgorde',
       how: 'Onthoud welke lichtjes oplichten en tik ze na.',
-      seconds: 60,
+      seconds: 240,
       maxPoints: 1000,
       explain: [
         'De kerstlichtjes op jullie gsm lichten op in een volgorde. Tik ze na!',
@@ -515,14 +515,15 @@ window.QUIZ = {
       kind: 'minigame',
       game: 'gifts',
       name: 'Cadeaudoku',
+      video: 'media/cadeaudoku-uitleg.mp4', // uitlegvideo op het grote scherm (met Nederlandse stem)
       desc: 'Spelletje: verstop de cadeautjes',
       how: 'Zet in elk kleurvak één cadeau. Ze mogen elkaar niet raken!',
-      seconds: 180,
+      seconds: 600,
       maxPoints: 1000,
       explain: [
         'Zet in elk kleurvak precies één cadeautje, met één cadeau per rij en per kolom.',
-        'Cadeautjes mogen elkaar niet raken, ook niet schuin. Tik één keer voor een ✕ als hulpje, twee keer voor een 🎁.',
-        'Elke groep krijgt dezelfde puzzels, steeds een beetje groter. Wie lost er de meeste op in 3 minuten?'
+        'Cadeautjes mogen elkaar niet raken, ook niet schuin. Tik één keer voor een ✕ als hulpje, twee keer voor een 🎁. Sleep over vakjes voor snelle kruisjes.',
+        'Elke groep krijgt dezelfde puzzels, steeds een beetje groter. Wie lost er de meeste op in 10 minuten?'
       ]
     }
   ]

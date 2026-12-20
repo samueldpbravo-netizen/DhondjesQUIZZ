@@ -355,9 +355,10 @@
       tag.style.background = team.color;
     }
 
-    if (mgStop && s.phase !== 'mg-play') {
+    if (mgStop && (s.phase !== 'mg-play' || mgMounted !== s.phase + '|' + (s.qn || 0) + '|' + s.roundId + '|' + (s.startedAt || 0))) {
       mgStop();
       mgStop = null;
+      mgMounted = null;
     }
     $('#reactBar').hidden = BUSY.includes(s.phase);
     if (s.phase === 'lobby') renderLobby();
@@ -561,6 +562,45 @@
   }
 
   // ================= SPELLETJES =================
+  // Start het spelletje op de gsm (ook als een timer gemist werd, zie de bewaker hieronder).
+  let mgMounted = null;
+  function mountGame(key) {
+    const s = state;
+    if (!s || s.phase !== 'mg-play' || gameKey !== key || mgMounted === key) return;
+    const endAt = s.startedAt + s.duration * 1000;
+    if (Store.now() < s.startedAt || Store.now() >= endAt) return;
+    mgMounted = key;
+    mgStop = MiniGames[s.game]($('#gBody'), {
+      endAt,
+      seed: s.startedAt,
+      report: (score, label, done) => {
+        const v = { score, label, done: !!done };
+        Store.set(path('mg/' + pid), v);
+        // Het eindresultaat nog eens versturen, voor het geval het onderweg verloren ging.
+        if (done) setTimeout(() => state && state.phase === 'mg-play' && state.startedAt === s.startedAt && Store.set(path('mg/' + pid), v), 300 + Math.random() * 900);
+      }
+    });
+  }
+
+  // Bewaker: elke seconde controleren of het scherm nog bij de stand van het spel past.
+  // Zo blijft een gsm niet hangen als hij even sliep of een bericht gemist heeft.
+  setInterval(() => {
+    if (!pin || !state) return;
+    if (state.phase === 'mg-play') mountGame(gameKey);
+    render();
+  }, 1000);
+  // Gsm terug aan? Dan meteen de laatste stand ophalen.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !pin) return;
+    try {
+      const [st, sc, cf] = await Promise.all([Store.get(path('state')), Store.get(path('scores')), Store.get(path('config'))]);
+      if (st) state = st;
+      scores = sc || {};
+      config = cf || {};
+      render();
+    } catch (e) {}
+  });
+
   function setGame(name, title, sub, withTimer) {
     $('#gName').textContent = name;
     $('#gTitle').textContent = title || '';
@@ -715,19 +755,7 @@
       }
       fill(body, h('p', { class: 'status' }, 'Maak je klaar…', h('strong', {}, s.how || '')));
       const key = gameKey;
-      setTimeout(() => {
-        if (gameKey !== key || !state || state.phase !== 'mg-play') return;
-        mgStop = MiniGames[s.game](body, {
-          endAt,
-          seed: s.startedAt,
-          report: (score, label, done) => {
-            const v = { score, label, done: !!done };
-            Store.set(path('mg/' + pid), v);
-            // Het eindresultaat nog eens versturen, voor het geval het onderweg verloren ging.
-            if (done) setTimeout(() => state && state.phase === 'mg-play' && Store.set(path('mg/' + pid), v), 300 + Math.random() * 900);
-          }
-        });
-      }, Math.max(0, s.startedAt - Store.now()));
+      setTimeout(() => mountGame(key), Math.max(0, s.startedAt - Store.now()));
     } else if (s.phase === 'gift') {
       const g = s.gift || {};
       if (first) {

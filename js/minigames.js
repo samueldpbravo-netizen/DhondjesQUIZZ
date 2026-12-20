@@ -423,7 +423,51 @@
       h('span', {}, 'Cadeaus raken elkaar niet, ook niet schuin')
     );
     const grid = h('div', { class: 'doku' });
-    fill(box, rules, info, grid, h('p', { class: 'hint small-text' }, 'Tik één keer voor ✕, twee keer voor 🎁, drie keer om leeg te maken.'));
+    // Tikken: leeg -> ✕ -> 🎁 -> leeg. Slepen: alle lege vakjes onderweg worden een ✕.
+    let drag = null;
+    // Welk vakje ligt onder de vinger? Berekend uit de positie, niet uit het element,
+    // zodat het ook werkt terwijl een vakje nog aan het animeren is.
+    const cellAt = (e) => {
+      const r = grid.getBoundingClientRect();
+      const col = Math.floor(((e.clientX - r.left) / r.width) * N);
+      const row = Math.floor(((e.clientY - r.top) / r.height) * N);
+      return col >= 0 && row >= 0 && col < N && row < N ? row * N + col : null;
+    };
+    const cross = (i) => {
+      if (i == null || marks[i] !== 0) return;
+      marks[i] = 1;
+      SFX.click();
+    };
+    grid.addEventListener('pointerdown', (e) => {
+      const i = cellAt(e);
+      if (!alive || i == null) return;
+      e.preventDefault();
+      drag = { start: i, moved: false };
+      if (grid.setPointerCapture) grid.setPointerCapture(e.pointerId);
+    });
+    grid.addEventListener('pointermove', (e) => {
+      if (!drag || !alive) return;
+      const i = cellAt(e);
+      if (i == null || (i === drag.start && !drag.moved)) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        cross(drag.start);
+      }
+      cross(i);
+      paint();
+    });
+    const end = () => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (!alive || d.moved) return;
+      marks[d.start] = (marks[d.start] + 1) % 3;
+      SFX.click();
+      paint();
+    };
+    grid.addEventListener('pointerup', end);
+    grid.addEventListener('pointercancel', () => (drag = null));
+    fill(box, rules, info, grid, h('p', { class: 'hint small-text' }, 'Tik één keer voor ✕, twee keer voor 🎁, drie keer om leeg te maken. Sleep over vakjes voor snelle kruisjes.'));
     const label = () => `${solved} ${solved === 1 ? 'puzzel' : 'puzzels'}`;
 
     function clashes() {
@@ -486,12 +530,7 @@
           const col = i % N;
           if (col < N - 1 && reg[i + 1] !== g) c.classList.add('edge-r');
           if (r < N - 1 && reg[i + N] !== g) c.classList.add('edge-b');
-          c.onclick = () => {
-            if (!alive) return;
-            marks[i] = (marks[i] + 1) % 3;
-            SFX.click();
-            paint();
-          };
+          c.dataset.i = i;
           return c;
         })
       );
