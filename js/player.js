@@ -231,7 +231,21 @@
     );
   }
 
+  // Zelf de quiz verlaten: de groep verdwijnt van het grote scherm en de naam komt weer vrij.
+  $('#leaveBtn').onclick = async () => {
+    if (!pin || !confirm('Wil je de quiz verlaten?')) return;
+    const p = pin;
+    leave('Je hebt de quiz verlaten. Geef een code in om opnieuw mee te doen.');
+    try {
+      await Store.remove('games/' + p + '/players/' + pid);
+    } catch (e) {}
+  };
+
   function leave(message) {
+    if (mgStop) {
+      mgStop();
+      mgStop = null;
+    }
     unsubs.forEach((u) => u());
     unsubs = [];
     subs = {};
